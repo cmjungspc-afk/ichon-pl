@@ -84,8 +84,8 @@ button,input,textarea{font:inherit;color:inherit}
 .yin.rd{color:#f00}
 .yin.bot{color:#000}
 /* 확대 축소 */
-.zoombox{position:fixed;right:22px;bottom:calc(74px + env(safe-area-inset-bottom))}
-@media(max-width:700px){.zoombox{bottom:calc(122px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:2px;background:rgba(20,23,28,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:999px;padding:3px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.zoombox{position:fixed;right:22px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:2px;background:rgba(20,23,28,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:999px;padding:3px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+@media(max-width:700px){.zoombox{bottom:calc(122px + env(safe-area-inset-bottom))}}
 .zoombox button{width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--tx);font-size:17px;cursor:pointer}
 .zoombox button:active{background:rgba(255,255,255,.12)}
 .zoombox .zf{width:auto;padding:0 10px;font-size:12px;font-weight:700;border-radius:999px}
