@@ -901,10 +901,12 @@ async function statLoad(){const P=window.__ptrack;if(!P){STV.err='접속 기록 
   }catch(e){STV.err='통계를 읽지 못했어요 — Firebase 보안 규칙을 먼저 넣어 주세요'}}
 function statDraw(){if(!unl)return statLock();
   const days=[];for(let i=STV.days-1;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(dk(d))}
-  const by={};for(const r of STV.rows)by[r.app+'|'+r.day]=r;
+  const me=(window.__ptrack||{}).dev,skip=(()=>{try{return localStorage.getItem('ptrack_skip')==='1'}catch(e){return false}})();
+  const by={};for(const r0 of STV.rows){let r=r0;if(skip&&me&&r0.d&&r0.d[me]!==undefined){const mine=typeof r0.d[me]==='number'?r0.d[me]:1;const d={...r0.d};delete d[me];r={...r0,n:Math.max(0,(r0.n||0)-mine),d}}by[r.app+'|'+r.day]=r}
   const today=dk(new Date()),liveT=APPS.reduce((a,x)=>a+(STV.live[x[0]]||0),0);
   let h=`<div class="hd"><div><h2>📡 접속통계</h2><div class="sm">기기 기준 · 이름 없이 숫자만 · ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})} 기준</div></div><span class="seg2"><button data-sd="7" class="${STV.days===7?'on':''}">7일</button><button data-sd="14" class="${STV.days===14?'on':''}">14일</button><button data-sd="30" class="${STV.days===30?'on':''}">30일</button></span></div>`;
   if(STV.err)h+=`<div class="card" style="border-color:#5a4c1e;color:#f2dc8c">${esc(STV.err)}</div>`;
+  h+=`<div class="card" style="display:flex;align-items:center;gap:10px;padding:10px 12px"><div style="flex:1"><b style="font-size:13.5px">내 접속은 통계에서 빼기</b><div class="sm">이 기기(이 브라우저)에서 연 네 앱 모두 기록하지 않고, 지난 기록도 숫자에서 빼요</div></div><button class="rb ${skip?'pri':''}" id="stSkip" style="min-height:34px">${skip?'빼는 중 ✓':'포함 중'}</button></div>`;
   h+=`<div class="tot">지금 접속 중 <b>${liveT}</b>명</div><div class="live">`+APPS.map(([k,n,c])=>{const v=STV.live[k]||0;return `<div class="lc"><i class="dot ${v?'on':''}" style="background:${v?c:'#3a414c'};color:${c}"></i><div class="n" style="color:${v?c:'var(--mute)'}">${v}</div><div class="a">${n}</div></div>`}).join('')+`</div>`;
   /* 오늘 */
   const tRow=k=>by[k+'|'+today]||{n:0,d:{},h:{}};
@@ -925,6 +927,7 @@ function statDraw(){if(!unl)return statLock();
   /* 앱별 합계 */
   h+=`<div class="card"><h3>앱별 합계 (최근 ${STV.days}일)</h3><table><tr><th>앱</th><th>방문</th><th>기기 수</th><th>하루 평균</th></tr>`+APPS.map(([k,n,c])=>{let v=0;const dv=new Set();for(const d of days){const r=by[k+'|'+d];if(r){v+=r.n||0;Object.keys(r.d||{}).forEach(x=>dv.add(x))}}return `<tr><td>${n}</td><td>${v}</td><td>${dv.size}</td><td>${(v/STV.days).toFixed(1)}</td></tr>`}).join('')+`</table></div>`;
   $('#statp').innerHTML=h;
+  $('#stSkip').onclick=()=>{const on=!skip;try{on?localStorage.setItem('ptrack_skip','1'):localStorage.removeItem('ptrack_skip')}catch(e){}const P=window.__ptrack;if(on&&P&&P.presenceRef)P.presenceRef.delete().catch(()=>{});SFX2.open();statDraw()};
   $('#statp').querySelectorAll('[data-sd]').forEach(b=>b.onclick=async()=>{STV.days=+b.dataset.sd;SFX2.open();await statLoad();statDraw()});
 }
 window.__statOpen=async()=>{if(!unl)return statLock();$('#statp').innerHTML='<div class="lock"><div class="sm">불러오는 중…</div></div>';await statLoad();statDraw()};

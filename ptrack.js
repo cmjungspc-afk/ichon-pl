@@ -19,14 +19,17 @@
     P.db=app.firestore();return P.db})();
   P.ready.catch(function(){});
   async function start(){
+    P.skip=function(){try{return localStorage.getItem('ptrack_skip')==='1'}catch(e){return false}};
+    if(P.skip())return; /* 관리자 기기: 기록하지 않음 */
     var db=await P.ready,FV=firebase.firestore.FieldValue,now=new Date(),day=dayKey(now),hh=pad(now.getHours());
     /* 방문: 탭 하나당 한 번 */
     var sk='ptrack_v_'+APP+'_'+day;var first=true;try{first=!sessionStorage.getItem(sk);sessionStorage.setItem(sk,'1')}catch(e){}
-    if(first){var h={},d={};h[hh]=FV.increment(1);d[P.dev]=true;
+    if(first){var h={},d={};h[hh]=FV.increment(1);d[P.dev]=FV.increment(1);
       db.collection('pstats').doc(APP+'_'+day).set({app:APP,day:day,n:FV.increment(1),h:h,d:d},{merge:true}).catch(function(){})}
     /* 지금 접속 중 */
     var ref=db.collection('presence').doc(P.dev+'_'+APP),tm=null;
-    var beat=function(){ref.set({app:APP,dev:P.dev,t:FV.serverTimestamp()}).catch(function(){})};
+    P.presenceRef=ref;
+    var beat=function(){if(P.skip()){off();return}ref.set({app:APP,dev:P.dev,t:FV.serverTimestamp()}).catch(function(){})};
     var on=function(){if(tm)return;beat();tm=setInterval(beat,45000)};
     var off=function(){clearInterval(tm);tm=null;ref.delete().catch(function(){})};
     document.addEventListener('visibilitychange',function(){document.hidden?off():on()});
