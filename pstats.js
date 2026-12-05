@@ -1,7 +1,7 @@
-/* 접속통계 화면 — 네 앱 공용 (관리자 비밀번호)
+/* 접속 로그 화면 — 네 앱 공용 (관리자 비밀번호)
    PStats.open()  : 어느 앱에서든 전체 화면으로 열기
-   PStats.mount(el): 손익봇 접속통계 탭 안에 그리기
-   PStats.addButton(): 각 앱의 소리 버튼 옆에 '접속통계' 버튼 달기 */
+   PStats.mount(el): 손익봇 접속 로그 탭 안에 그리기
+   PStats.addButton(): 각 앱의 소리 버튼 옆에 '접속 로그' 버튼 달기 */
 (function(){
   if(window.PStats)return;
   var PWH='6fce82dc47170ed88072a8cb1f2063250675ec40b58cb4e3d4308fe776723c72';
@@ -53,7 +53,7 @@
 
   /* ---------- 비밀번호 ---------- */
   function askPw(then){if(document.querySelector('.pstm'))return;injectCss();var m=document.createElement('div');m.className='pstm';
-    m.innerHTML='<div class="bx" role="dialog" aria-label="비밀번호"><b>📡 접속통계</b><p>관리자 비밀번호를 입력하세요</p><input type="password" inputmode="numeric" autocomplete="off" maxlength="20"><div class="e"></div><div class="bb"><button type="button" class="cn">취소</button><button type="button" class="ok">확인</button></div></div>';
+    m.innerHTML='<div class="bx" role="dialog" aria-label="비밀번호"><b>📡 접속 로그</b><p>관리자 비밀번호를 입력하세요</p><input type="password" inputmode="numeric" autocomplete="off" maxlength="20"><div class="e"></div><div class="bb"><button type="button" class="cn">취소</button><button type="button" class="ok">확인</button></div></div>';
     document.body.appendChild(m);var i=m.querySelector('input');setTimeout(function(){i.focus()},50);
     var close=function(){m.remove()};
     var go=async function(){var v=i.value.replace(/\s+/g,'');if(!v)return;if(await sha('plbot:'+v)===PWH){try{sessionStorage.setItem('pstat_unl','1')}catch(e){}snd('unlock');close();then&&then()}else{snd('wrong');m.querySelector('.e').textContent='비밀번호가 맞지 않아요';i.select()}};
@@ -71,14 +71,14 @@
   function stop(){if(ST.unsub){ST.unsub();ST.unsub=null;clearInterval(ST.re)}}
 
   /* ---------- 그리기 ---------- */
-  function lockView(){ST.el.innerHTML='<div class="pst"><div class="lock"><div style="font-size:40px">📡</div><h2>접속통계</h2><p class="sm">관리자만 볼 수 있어요</p><button class="btn pri" id="pstUn">🔒 비밀번호 입력</button></div></div>';
+  function lockView(){ST.el.innerHTML='<div class="pst"><div class="lock"><div style="font-size:40px">📡</div><h2>접속 로그</h2><p class="sm">관리자만 볼 수 있어요</p><button class="btn pri" id="pstUn">🔒 비밀번호 입력</button></div></div>';
     $('#pstUn',ST.el).onclick=function(){askPw(start)}}
   function draw(){var el=ST.el;if(!el)return;if(!unl())return lockView();
     var me=(window.__ptrack||{}).dev,skip=skipOn();
     var days=[];for(var i=ST.days-1;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);days.push(dk(d))}
     var by={};ST.rows.forEach(function(r0){var r=r0;if(skip&&me&&r0.d&&r0.d[me]!==undefined){var mine=typeof r0.d[me]==='number'?r0.d[me]:1;var dd=Object.assign({},r0.d);delete dd[me];r=Object.assign({},r0,{n:Math.max(0,(r0.n||0)-mine),d:dd})}by[r.app+'|'+r.day]=r});
     var today=dk(new Date()),liveT=APPS.reduce(function(a,x){return a+(ST.live[x[0]]||0)},0);
-    var h='<div class="pst"><div class="hd"><div><h2>📡 접속통계</h2><div class="sm">기기 기준 · '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+' 기준</div></div><span class="seg">'+[7,14,30].map(function(n){return '<button data-sd="'+n+'" class="'+(ST.days===n?'on':'')+'">'+n+'일</button>'}).join('')+'</span></div>';
+    var h='<div class="pst"><div class="hd"><div><h2>📡 접속 로그</h2><div class="sm">기기 기준 · '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+' 기준</div></div><span class="seg">'+[7,14,30].map(function(n){return '<button data-sd="'+n+'" class="'+(ST.days===n?'on':'')+'">'+n+'일</button>'}).join('')+'</span></div>';
     if(ST.err)h+='<div class="card" style="border-color:#5a4c1e;color:#f2dc8c">'+esc(ST.err)+'</div>';
     h+='<div class="card" style="display:flex;align-items:center;gap:10px;padding:10px 12px"><div style="flex:1"><b style="font-size:13.5px">내 접속은 통계에서 빼기</b><div class="sm">이 기기(이 브라우저)에서 연 네 앱 모두 기록하지 않고, 지난 기록도 숫자에서 빼요</div></div><button class="btn '+(skip?'pri':'')+'" id="pstSkip">'+(skip?'빼는 중 ✓':'포함 중')+'</button></div>';
     h+='<div class="tot">지금 접속 중 <b>'+liveT+'</b>명</div><div class="live">'+APPS.map(function(a){var v=ST.live[a[0]]||0;return '<div class="lc"><i class="dot '+(v?'on':'')+'" style="background:'+(v?a[2]:'#3a414c')+';color:'+a[2]+'"></i><div class="n" style="color:'+(v?a[2]:'#8b93a0')+'">'+v+'</div><div class="a">'+a[1]+'</div></div>'}).join('')+'</div>';
@@ -121,8 +121,8 @@
       document.documentElement.style.overflow='hidden';ST.el=o.querySelector('.body');start()};
       if(unl())go();else askPw(go)},
     addButton:function(){var tries=0,t=setInterval(function(){tries++;var a=document.querySelector('#bMusic,#bgmB,#tsnd');if(!a&&tries<50)return;clearInterval(t);if(!a||document.getElementById('pstBtn'))return;
-      var b=document.createElement('button');b.type='button';b.id='pstBtn';b.className=a.className+' pstbtn-x';b.setAttribute('aria-label','접속통계');
-      var txt=(a.textContent||'').trim();b.innerHTML=txt.length>1?'📡 접속통계':'<span style="font-size:20px;line-height:1">📡</span>';
+      var b=document.createElement('button');b.type='button';b.id='pstBtn';b.className=a.className+' pstbtn-x';b.setAttribute('aria-label','접속 로그');
+      var txt=(a.textContent||'').trim();b.innerHTML=txt.length>1?'📡 접속 로그':'<span style="font-size:20px;line-height:1">📡</span>';
       b.onclick=function(e){e.preventDefault();window.PStats.open()};a.insertAdjacentElement('afterend',b)},200)}
   };
 })();

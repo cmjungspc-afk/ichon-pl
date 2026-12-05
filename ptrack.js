@@ -47,7 +47,7 @@
     window.addEventListener('pagehide',off);
     if(!document.hidden)on();
   }
-  /* 손익봇이 아닌 앱: 소리 버튼 옆에 '접속통계' 버튼 */
+  /* 손익봇이 아닌 앱: 소리 버튼 옆에 '접속 로그' 버튼 */
   if(APP!=='ichon-pl'){var addBtn=function(){if(window.PStats)return window.PStats.addButton();load('https://cmjungspc-afk.github.io/ichon-pl/pstats.js').then(function(){window.PStats&&window.PStats.addButton()}).catch(function(){})};
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addBtn);else addBtn()}
   var go=function(){setTimeout(function(){start().catch(function(){})},1200)};

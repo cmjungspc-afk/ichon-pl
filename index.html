@@ -497,7 +497,7 @@ SFX.ready(function(){var q=B.querySelector('.skip');if(q)q.textContent='화면�
   <button class="tab" data-v="out"><i style="background:#f79646"></i>제품매출원가</button>
   <button class="tab" data-v="ref"><i style="background:#0070c0"></i>참고사항</button>
   <button class="tab" data-v="rep"><i style="background:#00b050"></i>가마감 보고</button>
-  <button class="tab" data-v="stat"><i style="background:#ff6b8b"></i>접속통계</button>
+  <button class="tab" data-v="stat"><i style="background:#ff6b8b"></i>접속 로그</button>
 </nav>
 
 <script src="xlsx.full.min.js"></script>
@@ -891,7 +891,7 @@ document.addEventListener('keydown',e=>{if(e.target.matches&&e.target.matches('[
 const APPS=[['ichon-bot','이촌봇','#c6f432'],['ichon-schedule','스케쥴표','#4f9dff'],['card-proof','법카증빙','#2fd2ff'],['ichon-pl','손익봇','#ffd43b']];
 const STV={days:14,unsub:null,live:{},rows:[],err:''};
 const dk=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-function statLock(){$('#statp').innerHTML=`<div class="lock"><div style="font-size:40px">📡</div><h2>접속통계</h2><p class="sm">관리자만 볼 수 있어요</p><button class="rb pri" id="stUn">🔒 비밀번호 입력</button></div>`;
+function statLock(){$('#statp').innerHTML=`<div class="lock"><div style="font-size:40px">📡</div><h2>접속 로그</h2><p class="sm">관리자만 볼 수 있어요</p><button class="rb pri" id="stUn">🔒 비밀번호 입력</button></div>`;
   $('#stUn').onclick=()=>askPw(()=>window.__statOpen())}
 async function statLoad(){const P=window.__ptrack;if(!P){STV.err='접속 기록 모듈을 못 불러왔어요';return}
   try{const db=await P.ready;const from=new Date();from.setDate(from.getDate()-(STV.days-1));
@@ -905,7 +905,7 @@ function statDraw(){if(!unl)return statLock();
   const me=(window.__ptrack||{}).dev,skip=(()=>{try{return localStorage.getItem('ptrack_skip')==='1'}catch(e){return false}})();
   const by={};for(const r0 of STV.rows){let r=r0;if(skip&&me&&r0.d&&r0.d[me]!==undefined){const mine=typeof r0.d[me]==='number'?r0.d[me]:1;const d={...r0.d};delete d[me];r={...r0,n:Math.max(0,(r0.n||0)-mine),d}}by[r.app+'|'+r.day]=r}
   const today=dk(new Date()),liveT=APPS.reduce((a,x)=>a+(STV.live[x[0]]||0),0);
-  let h=`<div class="hd"><div><h2>📡 접속통계</h2><div class="sm">기기 기준 · 이름 없이 숫자만 · ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})} 기준</div></div><span class="seg2"><button data-sd="7" class="${STV.days===7?'on':''}">7일</button><button data-sd="14" class="${STV.days===14?'on':''}">14일</button><button data-sd="30" class="${STV.days===30?'on':''}">30일</button></span></div>`;
+  let h=`<div class="hd"><div><h2>📡 접속 로그</h2><div class="sm">기기 기준 · 이름 없이 숫자만 · ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})} 기준</div></div><span class="seg2"><button data-sd="7" class="${STV.days===7?'on':''}">7일</button><button data-sd="14" class="${STV.days===14?'on':''}">14일</button><button data-sd="30" class="${STV.days===30?'on':''}">30일</button></span></div>`;
   if(STV.err)h+=`<div class="card" style="border-color:#5a4c1e;color:#f2dc8c">${esc(STV.err)}</div>`;
   h+=`<div class="card" style="display:flex;align-items:center;gap:10px;padding:10px 12px"><div style="flex:1"><b style="font-size:13.5px">내 접속은 통계에서 빼기</b><div class="sm">이 기기(이 브라우저)에서 연 네 앱 모두 기록하지 않고, 지난 기록도 숫자에서 빼요</div></div><button class="rb ${skip?'pri':''}" id="stSkip" style="min-height:34px">${skip?'빼는 중 ✓':'포함 중'}</button></div>`;
   h+=`<div class="tot">지금 접속 중 <b>${liveT}</b>명</div><div class="live">`+APPS.map(([k,n,c])=>{const v=STV.live[k]||0;return `<div class="lc"><i class="dot ${v?'on':''}" style="background:${v?c:'#3a414c'};color:${c}"></i><div class="n" style="color:${v?c:'var(--mute)'}">${v}</div><div class="a">${n}</div></div>`}).join('')+`</div>`;
