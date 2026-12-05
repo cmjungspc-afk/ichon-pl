@@ -38,7 +38,15 @@ button,input,textarea{font:inherit;color:inherit}
 .brand img{width:34px;height:34px;border-radius:9px;box-shadow:0 0 0 1px var(--line)}
 .brand b{font-size:17px;font-weight:700;letter-spacing:-.01em}
 .brand small{white-space:nowrap;display:block;font-size:11.5px;color:var(--mute);font-weight:500;margin-top:1px}
-.mon{margin-left:auto;display:flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px}
+.sndb{margin-left:auto;height:40px;min-width:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--tx);font:700 12px/1 var(--ui);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.sndb i{font-style:normal;font-size:10.5px;padding:3px 6px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--mute)}
+.sndb[aria-pressed=true] i{background:rgba(198,244,50,.16);color:var(--lime)}
+.sndb .eq{display:inline-flex;gap:2px;align-items:flex-end;height:12px}.sndb .eq b{width:2.5px;background:var(--lime);border-radius:1px;height:4px}
+.sndb[aria-pressed=true] .eq b{animation:eqb .9s ease-in-out infinite}.sndb .eq b:nth-child(2){animation-delay:-.3s!important}.sndb .eq b:nth-child(3){animation-delay:-.6s!important}
+.sndb[aria-pressed=false] .eq b{background:var(--mute)}
+@keyframes eqb{50%{height:12px}}
+@media(max-width:520px){.sndb{padding:0 10px}.sndb .lb{display:none}}
+.mon{display:flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px}
 .mon button{width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--tx);cursor:pointer;font-size:13px}
 .mon button:active{background:rgba(255,255,255,.1)}
 .mon b{min-width:92px;text-align:center;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -226,6 +234,7 @@ SFX.ready(function(){var q=B.querySelector('.skip');if(q)q.textContent='화면�
 
 <header class="top-bar">
   <div class="brand"><img src="icon-192.png" alt=""><div><b>손익봇</b><small>PC이촌점 · 월마감 · 주간손익</small></div></div>
+  <button id="tsnd" class="sndb" aria-pressed="true" title="BGM·효과음"></button>
   <div class="mon"><button id="mp" aria-label="이전 달">◀</button><b id="mlab"></b><button id="mn" aria-label="다음 달">▶</button><input type="hidden" id="mon"></div>
 </header>
 <div class="tools">
@@ -469,7 +478,7 @@ async function load(files){
       else st.bad=file.name;
     }catch(e){st.bad=file.name}
   }
-  render();
+  render();if(st.ksb||st.out)window.__SFX2&&(SFX2.receipt(),setTimeout(()=>SFX2.kaching(),450));
 }
 $('#fi').onchange=e=>{load([...e.target.files]);e.target.value=''};
 document.body.addEventListener('dragover',e=>{e.preventDefault();$('#up').classList.add('drag')});
@@ -738,10 +747,73 @@ $('#dl').onclick=async()=>{
   const name=`이촌 손익 ${mk().replace('-','')}.xlsx`;
   try{
     if(window.claude){const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:name,data:new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})])});flash('엑셀을 저장했어요.');return}}
-    XLSX.writeFile(wb,name);flash('엑셀을 저장했어요.');
+    XLSX.writeFile(wb,name);flash('엑셀을 저장했어요.');window.__SFX2&&__SFX2.stamp();
   }catch(e){flash('다운로드가 안 됐어요.')}
 };
 $('#copy').onclick=async()=>{const t=$('#rep');try{await navigator.clipboard.writeText(t.value);$('#copied').textContent='복사했어요.'}catch(e){t.select();$('#copied').textContent='선택해 두었어요. 길게 눌러 복사하세요.'}};
+
+/* ---------- BGM · 효과음 (WebAudio 직접 합성, 외부 파일 없음) ----------
+   BGM: 새벽 마감 사무실 로파이 — 일렉피아노(로즈) 9th 코드 + 따뜻한 베이스 + 부드러운 킥·하이햇 + 가끔 '틱' 시세 알림음
+   효과음: 계산기·영수증·금전등록기·도장 — 손익 계산하는 손맛 */
+const SP={k:'plbot_snd',on:true,ctx:null,bg:null};try{const v=localStorage.getItem(SP.k);if(v!==null)SP.on=v==='1'}catch(e){}
+const AC=()=>{if(!SP.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{SP.ctx=new C()}catch(e){return null}}if(SP.ctx.state==='suspended')SP.ctx.resume().catch(()=>{});return SP.ctx};
+const jt=(x,p=.12)=>x*(1+(Math.random()*2-1)*p);
+function tn(f,d,ty='sine',v=.05,w=0,dest,f2){const c=AC();if(!c)return;const t=c.currentTime+w,o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d*.8);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(dest||c.destination);o.start(t);o.stop(t+d+.05)}
+let NZ=null;const nzb=c=>{if(!NZ){NZ=c.createBuffer(1,c.sampleRate,c.sampleRate);const a=NZ.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}return NZ};
+function nz(d,f,q,v,w=0,ty='bandpass',dest){const c=AC();if(!c)return;const t=c.currentTime+w,s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();s.buffer=nzb(c);b.type=ty;b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(b).connect(g).connect(dest||c.destination);s.start(t,Math.random()*.8);s.stop(t+d+.03)}
+const SFX2={
+  key:()=>{if(!SP.on)return;nz(.018,jt(5200),2.5,.12);tn(jt(1900,.05),.03,'square',.012)},                           // 계산기 버튼 '틱'
+  calc:()=>{if(!SP.on)return;[0,.07,.13].forEach((w,i)=>{nz(.016,jt(4800),2.5,.11,w);tn(1600+i*180,.035,'square',.01,w)});tn(1318,.18,'sine',.035,.2);tn(1976,.25,'sine',.025,.27)}, // 계산기 두드리고 '띵'
+  tab:()=>{if(!SP.on)return;const c=AC();if(!c)return;const t=c.currentTime,s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();s.buffer=nzb(c);b.type='bandpass';b.Q.value=.9;b.frequency.setValueAtTime(900,t);b.frequency.exponentialRampToValueAtTime(3800,t+.14);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+.18);s.connect(b).connect(g).connect(c.destination);s.start(t);s.stop(t+.2);tn(880,.06,'triangle',.02,.06)}, // 시트 넘김 '스윽'
+  page:(d)=>{if(!SP.on)return;for(let i=0;i<3;i++)nz(.05,jt(2600,.3),1,.07,i*.035);tn(d>0?660:520,.09,'triangle',.03,.1,null,d>0?990:390)},  // 장부 넘기기
+  receipt:()=>{if(!SP.on)return;for(let i=0;i<14;i++)nz(.022,jt(3400,.25),3,.07,i*.028);nz(.06,1800,1,.09,.42,'lowpass')}, // 영수증 '드르륵'
+  kaching:()=>{if(!SP.on)return;nz(.05,700,1,.18,0,'lowpass');nz(.12,1500,.8,.12,.03);[[2637,.0],[3136,.05],[3951,.1]].forEach(([f,w])=>{tn(f,.7,'sine',.04,w+.12);tn(f*2.01,.35,'sine',.012,w+.12)});for(let i=0;i<5;i++)nz(.015,jt(7000,.2),4,.04,.15+Math.random()*.3)}, // 금전등록기 '차-칭'
+  stamp:()=>{if(!SP.on)return;tn(90,.16,'sine',.16,0,null,45);nz(.05,500,1,.2,0,'lowpass');nz(.02,2500,2,.06,.01)},          // 결재 도장 '쾅'
+  unlock:()=>{if(!SP.on)return;nz(.02,4200,3,.15);nz(.02,3000,3,.12,.07);tn(1046,.2,'sine',.04,.12);tn(1568,.3,'sine',.035,.2)}, // 금고 '철컥' + 띵
+  wrong:()=>{if(!SP.on)return;tn(196,.16,'sawtooth',.035);tn(185,.2,'sawtooth',.03,.15)},
+  blip:(up)=>{if(!SP.on)return;tn(up?1400:900,.05,'sine',.03,0,null,up?1900:650)},
+  open:()=>{if(!SP.on)return;tn(1175,.06,'triangle',.025);tn(1568,.08,'triangle',.02,.05)}
+};
+window.__SFX2=SFX2;
+function bgmStart(){const c=AC();if(!c||SP.bg||!SP.on)return;
+  const out=c.createGain();out.gain.setValueAtTime(0,c.currentTime);out.gain.linearRampToValueAtTime(.085,c.currentTime+3.5);
+  const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2200;lp.Q.value=.4;lp.connect(out);
+  /* 테이프 와우(살짝 흔들림) */
+  const wob=c.createOscillator(),wg=c.createGain();wob.frequency.value=.35;wg.gain.value=4;wob.connect(wg);wob.start();
+  const comp=c.createDynamicsCompressor();out.connect(comp).connect(c.destination);
+  const hz=m=>440*Math.pow(2,(m-69)/12);
+  /* Am9 – Fmaj9 – Cmaj9 – G6/B (마이너 로파이 진행) */
+  const CH=[[45,60,64,67,71],[41,57,60,64,67],[48,59,62,64,67],[47,55,62,64,69]];
+  const MEL=[76,79,81,83,84,86,88];
+  const rhodes=(m,t,v,len)=>{const f=hz(m),g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(v*.45,t+.4);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+    [[1,'sine',1],[2,'sine',.22],[4.01,'sine',.05]].forEach(([k,ty,a])=>{const o=c.createOscillator(),og=c.createGain();o.type=ty;o.frequency.value=f*k;wg.connect(o.detune);og.gain.value=a;o.connect(og).connect(g);o.start(t);o.stop(t+len+.1)});
+    /* 트레몰로 */const tr=c.createOscillator(),tg=c.createGain(),am=c.createGain();tr.frequency.value=4.2;tg.gain.value=.25;am.gain.value=.75;tr.connect(tg).connect(am.gain);tr.start(t);tr.stop(t+len+.1);g.connect(am).connect(lp)};
+  const bass=(m,t,len)=>{const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=hz(m);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(lp);o.start(t);o.stop(t+len+.05)};
+  const kick=t=>{const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g).connect(out);o.start(t);o.stop(t+.25)};
+  const hat=(t,v)=>nz(.035,8000,.8,v,t-c.currentTime,'highpass',out);
+  const snare=t=>{nz(.12,1900,.6,.05,t-c.currentTime,'bandpass',out)};
+  const vinyl=()=>{if(Math.random()<.5)nz(.008,jt(3000,.5),1,.02,Math.random()*.4,'highpass',out)};
+  const beat=60/82;let st=0,nx=c.currentTime+.25;
+  const tick=()=>{while(nx<c.currentTime+1){const bar=Math.floor(st/8),ch=CH[bar%4],p=st%8,sw=(p%2)?beat*.08:0,t=nx+sw;
+      if(p===0){bass(ch[0]-12,t,beat*1.6);ch.slice(1).forEach((m,i)=>rhodes(m,t+i*.018,.03,beat*3.6))}
+      if(p===3){bass(ch[0]-12+(Math.random()<.5?7:12),t,beat*.8)}
+      if(p===6&&Math.random()<.6)ch.slice(2).forEach(m=>rhodes(m,t,.018,beat*1.6));
+      if((p===2||p===5||p===7)&&Math.random()<.4)rhodes(MEL[Math.floor(Math.random()*MEL.length)],t,.022,beat*2);
+      if(p===0||p===5)kick(t);if(p===2||p===6)snare(t);hat(t,p%2?.012:.022);
+      if(bar%8===7&&p===7)tn(2093,.08,'sine',.012,t-c.currentTime,out); /* 시세 알림 '틱' */
+      vinyl();nx+=beat/2;st++}};
+  tick();SP.bg={timer:setInterval(tick,220),out}}
+function bgmStop(){const b=SP.bg;if(!b)return;SP.bg=null;clearInterval(b.timer);const c=SP.ctx,t=c.currentTime;b.out.gain.cancelScheduledValues(t);b.out.gain.setValueAtTime(b.out.gain.value,t);b.out.gain.linearRampToValueAtTime(0,t+.8);setTimeout(()=>{try{b.out.disconnect()}catch(e){}},1000)}
+const sndUI=()=>{const b=$('#tsnd');b.setAttribute('aria-pressed',String(SP.on));b.innerHTML='<span class="eq"><b></b><b></b><b></b></span><span class="lb">BGM</span><i>'+(SP.on?'ON':'OFF')+'</i>';b.title=SP.on?'BGM·효과음 켜짐 — 누르면 끔':'BGM·효과음 꺼짐 — 누르면 켬'};
+$('#tsnd').onclick=()=>{SP.on=!SP.on;try{localStorage.setItem(SP.k,SP.on?'1':'0')}catch(e){}if(SP.on){bgmStart();SFX2.open()}else bgmStop();sndUI()};sndUI();
+/* 첫 터치 때 BGM 시작(브라우저 자동재생 제한) + 동작별 효과음 */
+document.addEventListener('pointerdown',e=>{if(e.target.closest('#bootx'))return;if(SP.on&&!SP.bg&&!e.target.closest('#tsnd'))bgmStart()},true);
+document.addEventListener('click',e=>{const t=e.target;
+  if(t.closest('.tab'))SFX2.tab();else if(t.closest('#mp'))SFX2.page(-1);else if(t.closest('#mn'))SFX2.page(1);
+  else if(t.closest('#tsv')||t.closest('#copy'))SFX2.stamp();else if(t.closest('#zi'))SFX2.blip(1);else if(t.closest('#zo'))SFX2.blip(0);else if(t.closest('#zfit'))SFX2.blip(1);
+  else if(t.closest('[data-kg],[data-og],[data-km],[data-om],.stx-tg,#lock,#inst,#instClose'))SFX2.open()});
+document.addEventListener('change',e=>{if(e.target.matches('[data-ov],[data-py]'))SFX2.calc();else if(e.target.matches('[data-note]'))SFX2.key()});
+document.addEventListener('keydown',e=>{if(e.target.matches&&e.target.matches('[data-ov],[data-py],[data-note],#kq,#oq')&&e.key.length===1)SFX2.key()});
 
 /* ---------- 두 손가락 확대·축소 ---------- */
 const stage=$('#stage'),zm=$('#zoomer');let Z=1;
@@ -764,7 +836,7 @@ function askPw(then){if(document.getElementById('pwm'))return;const m=document.c
   m.innerHTML='<div class="pwbox" role="dialog" aria-label="비밀번호"><b>🔒 비밀번호를 입력하세요</b><p>손익 데이터를 수정하려면 비밀번호가 필요해요</p><input type="password" inputmode="numeric" autocomplete="off" maxlength="20"><div class="e"></div><div class="bb"><button type="button" class="cn">취소</button><button type="button" class="ok">확인</button></div></div>';
   document.body.appendChild(m);const i=m.querySelector('input');setTimeout(()=>i.focus(),50);
   const close=()=>m.remove();
-  const go=async()=>{const v=i.value.replace(/\s+/g,'').toLowerCase();if(!v)return;if(await sha('plbot:'+v)===PWH){unl=true;try{sessionStorage.setItem('plbot_unl','1')}catch(e){}lockUI();close();then&&then()}else{m.querySelector('.e').textContent='비밀번호가 맞지 않아요';i.select()}};
+  const go=async()=>{const v=i.value.replace(/\s+/g,'').toLowerCase();if(!v)return;if(await sha('plbot:'+v)===PWH){window.__SFX2&&__SFX2.unlock();unl=true;try{sessionStorage.setItem('plbot_unl','1')}catch(e){}lockUI();close();then&&then()}else{window.__SFX2&&__SFX2.wrong();m.querySelector('.e').textContent='비밀번호가 맞지 않아요';i.select()}};
   m.querySelector('.ok').onclick=go;m.querySelector('.cn').onclick=close;i.addEventListener('keydown',e=>{if(e.key==='Enter')go();if(e.key==='Escape')close()});m.addEventListener('click',e=>{if(e.target===m)close()})}
 const guarded=el=>el&&el.matches&&el.matches('[data-ov],[data-py],[data-note]');
 document.addEventListener('focusin',e=>{if(!unl&&guarded(e.target)){const t=e.target;t.blur();askPw(()=>t.focus())}},true);
