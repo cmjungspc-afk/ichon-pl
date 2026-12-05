@@ -45,6 +45,15 @@ button,input,textarea{font:inherit;color:inherit}
 .tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;padding:0 14px 8px}
 .tools .rb{justify-content:center;width:100%}
 .rb[hidden]{display:none!important}
+#inst{position:relative;overflow:hidden;color:#0b0d10;border:0;background:linear-gradient(120deg,#c6f432,#7ef0c8 45%,#5cc8ff 70%,#c6f432);background-size:220% 100%;animation:ibg 4s ease-in-out infinite,iglow 2.2s ease-in-out infinite;box-shadow:0 0 0 1px rgba(198,244,50,.5),0 6px 22px -6px rgba(198,244,50,.7)}
+#inst::after{content:"";position:absolute;top:-30%;left:-60%;width:40%;height:160%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-20deg);animation:isw 2.6s ease-in-out infinite;pointer-events:none}
+#inst::before{content:"✦";position:absolute;right:10px;top:4px;font-size:10px;color:#fff;animation:itw 1.6s ease-in-out infinite;text-shadow:0 0 6px #fff}
+#inst svg{filter:drop-shadow(0 0 2px rgba(255,255,255,.6))}
+@keyframes ibg{50%{background-position:100% 0}}
+@keyframes isw{0%,45%{left:-60%}100%{left:140%}}
+@keyframes iglow{50%{box-shadow:0 0 0 1px rgba(198,244,50,.9),0 8px 30px -4px rgba(126,240,200,.85)}}
+@keyframes itw{0%,100%{opacity:.2;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(20deg)}}
+#inst:disabled{animation:none;filter:grayscale(.6)}#inst:disabled::after,#inst:disabled::before{display:none}
 @media(max-width:520px){.tools{grid-template-columns:repeat(3,1fr);gap:5px}.tools .rb{min-height:36px;padding:0 6px;font-size:12.5px;gap:4px}.tools .rb svg{width:14px;height:14px}}
 .stxwrap{padding:0 14px 8px;color:var(--tx)}
 .stxwrap .stx{margin:0;max-width:none}
