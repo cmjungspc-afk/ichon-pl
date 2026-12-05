@@ -35,8 +35,9 @@
     /* 방문: 탭 하나당 한 번 */
     var sk='ptrack_v_'+APP+'_'+day;var first=true;try{first=!sessionStorage.getItem(sk);sessionStorage.setItem(sk,'1')}catch(e){}
     if(first){var h={},d={};h[hh]=FV.increment(1);d[P.dev]=FV.increment(1);
-      db.collection('pstats').doc(APP+'_'+day).set({app:APP,day:day,n:FV.increment(1),h:h,d:d},{merge:true}).catch(function(){});
-      P.info().then(function(o){var ap={};ap[APP]=FV.increment(1);o.last=FV.serverTimestamp();o.apps=ap;return db.collection('pdev').doc(P.dev).set(o,{merge:true})}).catch(function(){})}
+      db.collection('pstats').doc(APP+'_'+day).set({app:APP,day:day,n:FV.increment(1),h:h,d:d},{merge:true}).catch(function(){})}
+    /* 기기 정보: 열 때마다 마지막 접속 시각 갱신, 앱별 횟수는 탭당 한 번 */
+    P.info().then(function(o){o.last=FV.serverTimestamp();if(first){var ap={};ap[APP]=FV.increment(1);o.apps=ap}return db.collection('pdev').doc(P.dev).set(o,{merge:true})}).catch(function(e){P.devErr=String(e&&e.code||e)})
     /* 지금 접속 중 */
     var ref=db.collection('presence').doc(P.dev+'_'+APP),tm=null;
     P.presenceRef=ref;
