@@ -52,10 +52,13 @@ const CORE = {
   },
   // 파일에서 나오는 자동값 (천원)
   auto(ksb,out){
-    const k=t=>ksb?(ksb.sums[t]||0):0, a={};
-    a.hq=out?out.std:k('hqk'); a.jik=k('jik'); a.gisa=k('gisa'); a.labor=k('labor'); a.supply=k('supply');
-    a.dep=k('dep'); a.rent=k('rent'); a.power=k('power'); a.fee=k('fee');
-    for(const [s,v] of Object.entries(ksb?ksb.etc:{})) a['e:'+s]=v;
+    const a={};
+    if(out) a.hq=out.std;
+    if(ksb){ const k=t=>ksb.sums[t]||0;
+      a.jik=k('jik'); a.gisa=k('gisa'); a.labor=k('labor'); a.supply=k('supply');
+      a.dep=k('dep'); a.rent=k('rent'); a.power=k('power'); a.fee=k('fee');
+      for(const s of CORE.ETC) if(s!=='물류비'&&s!=='제휴카드+HPC') a['e:'+s]=0;
+      for(const [s,v] of Object.entries(ksb.etc)) a['e:'+s]=v; }
     return a;
   },
   // v(key) = 덮어쓴 값 또는 자동값

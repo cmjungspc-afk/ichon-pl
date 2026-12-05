@@ -2,56 +2,86 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>이촌 손익봇</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>손익봇</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#217346">
+<meta name="theme-color" content="#0b0d10">
 <link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&family=Nanum+Gothic:wght@400;700&display=swap" rel="stylesheet">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--yel:#ffff00;--g1:#ebf1de;--g2:#f2f5ea;--b1:#b8cce4;--b2:#dce6f1;--b3:#dad8eb;--peach:#fcd5b4;--cream:#fdf2e0;--gray:#ededed;--hdr:#d9d9d9;--red:#ff0000;--navy:#0070c0;--green:#217346}
+:root{--yel:#ffff00;--g1:#ebf1de;--g2:#f2f5ea;--b1:#b8cce4;--b2:#dce6f1;--b3:#dad8eb;--peach:#fcd5b4;--cream:#fdf2e0;--gray:#ededed;--hdr:#d9d9d9;--red:#ff0000;--navy:#0070c0;--green:#217346;
+ --bg:#0b0d10;--panel:#14171c;--line:rgba(255,255,255,.1);--tx:#e8eaee;--mute:#8b93a0;--lime:#c6f432;--ui:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#e9e9e9;color:#000;font:13px/1.3 "Nanum Gothic Coding","돋움체","DotumChe",monospace}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 var(--ui);display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent}
 button,input,textarea{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+:focus-visible{outline:2px solid var(--lime);outline-offset:1px}
 .num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .neg{color:var(--red)}
-.title{background:var(--green);color:#fff;padding:7px 12px;display:flex;align-items:center;gap:10px;font-family:"Nanum Gothic",sans-serif}
-.title b{font-size:14px}.title span{opacity:.85;font-size:12px}
-.ribbon{background:#f3f3f3;border-bottom:1px solid #c8c8c8;padding:6px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:"Nanum Gothic",sans-serif}
-.rb{min-height:38px;padding:0 12px;border:1px solid #c8c8c8;background:#fff;border-radius:3px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-.rb.pri{background:var(--green);color:#fff;border-color:var(--green);font-weight:700}
-.rb.drag{outline:2px dashed var(--green)}
-.rb input[type=month]{border:0;background:transparent;font-size:14px}
-.chip{font-size:12px;padding:3px 8px;border:1px solid #c8c8c8;background:#fff;color:#666;white-space:nowrap}
-.chip.ok{background:#c6efce;border-color:#6aa84f;color:#006100;font-weight:700}
-.warn{background:#fff4ce;color:#5c4400;border-bottom:1px solid #e6d28a;padding:5px 12px;font-size:12px;font-family:"Nanum Gothic",sans-serif}
-.sheet{background:#fff;margin:8px;border:1px solid #c8c8c8;padding:14px;overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 상단 */
+.top-bar{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{width:34px;height:34px;border-radius:9px;box-shadow:0 0 0 1px var(--line)}
+.brand b{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.brand small{white-space:nowrap;display:block;font-size:11.5px;color:var(--mute);font-weight:500;margin-top:1px}
+.mon{margin-left:auto;display:flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px}
+.mon button{width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--tx);cursor:pointer;font-size:13px}
+.mon button:active{background:rgba(255,255,255,.1)}
+.mon b{min-width:92px;text-align:center;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.tools{display:flex;gap:6px;padding:0 14px 8px;overflow-x:auto;scrollbar-width:none}
+.tools::-webkit-scrollbar{display:none}
+.rb{flex:none;min-height:38px;padding:0 14px;border:1px solid var(--line);background:var(--panel);color:var(--tx);border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-size:13.5px;font-weight:600}
+.rb:active{filter:brightness(1.25)}
+.rb.pri{background:var(--lime);color:#0b0d10;border-color:var(--lime)}
+.rb.drag{outline:2px dashed var(--lime)}
+.rb svg{width:16px;height:16px}
+.status{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:0 14px 8px;font-size:12px;color:var(--mute)}
+.chip{font-size:11.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mute);white-space:nowrap;font-weight:600}
+.chip.ok{color:var(--lime);border-color:rgba(198,244,50,.35);background:rgba(198,244,50,.08)}
+#warn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#warn.flash{color:var(--lime)}
+/* 시트 무대 */
+.stage{flex:1;overflow:auto;margin:0 10px;border-radius:14px;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.45),0 0 0 1px var(--line);touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;position:relative}
+.zoomer{padding:16px;width:max-content;color:#000;font:13px/1.3 "Nanum Gothic Coding","돋움체",monospace;transform-origin:0 0}
 .view{display:none}.view.on{display:block}
-.yin{width:100%;height:21px;border:0;background:transparent;text-align:right;padding:0 5px;font:inherit;font-variant-numeric:tabular-nums}
+.yin{width:100%;height:21px;border:0;background:transparent;text-align:right;padding:0 5px;font:inherit;font-variant-numeric:tabular-nums;color:#000}
 .yin.ov{background:linear-gradient(225deg,#0070c0 5px,transparent 5px)}
 .yin.rd{color:#f00}
+.yin.bot{color:#000}
+/* 확대 축소 */
+.zoombox{position:fixed;right:22px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:2px;background:rgba(20,23,28,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:999px;padding:3px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.zoombox button{width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--tx);font-size:17px;cursor:pointer}
+.zoombox button:active{background:rgba(255,255,255,.12)}
+.zoombox .zf{width:auto;padding:0 10px;font-size:12px;font-weight:700;border-radius:999px}
+.zoombox span{min-width:44px;text-align:center;font-size:12px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
+@media(max-width:520px){.brand small{display:none}.brand b{font-size:18px}.mon b{min-width:84px;font-size:14px}.status{font-size:11.5px}#warn{min-width:0}}
+.hint{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(20,23,28,.9);color:#e8eaee;font:600 12px/1 var(--ui);padding:8px 12px;border-radius:999px;z-index:30;pointer-events:none;transition:opacity .4s}
 </style>
 </head>
 <body>
 
-<div class="title"><b>이촌 손익봇</b><span>월마감 · 주간손익 · 단위 천원</span></div>
-<div class="ribbon">
-  <label class="rb pri" id="up" for="fi">📂 엑셀 올리기<input type="file" id="fi" accept=".xlsx,.xls" multiple hidden></label>
-  <span id="files"></span>
-  <span class="rb" style="gap:2px;padding:0 4px"><button id="mp" class="rb" style="min-height:30px;border:0">◀</button><b id="mlab" style="min-width:76px;text-align:center"></b><button id="mn" class="rb" style="min-height:30px;border:0">▶</button><input type="hidden" id="mon"></span>
-  <span style="flex:1"></span>
-  <button class="rb" id="tsv">📋 복붙용 복사</button>
-  <button class="rb" id="dl">⬇ 엑셀 다운로드</button>
+<header class="top-bar">
+  <div class="brand"><img src="icon-192.png" alt=""><div><b>손익봇</b><small>PC이촌점 · 월마감 · 주간손익</small></div></div>
+  <div class="mon"><button id="mp" aria-label="이전 달">◀</button><b id="mlab"></b><button id="mn" aria-label="다음 달">▶</button><input type="hidden" id="mon"></div>
+</header>
+<div class="tools">
+  <label class="rb pri" id="up" for="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>엑셀 올리기<input type="file" id="fi" accept=".xlsx,.xls" multiple hidden></label>
+  <button class="rb" id="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>엑셀 다운로드</button>
+  <button class="rb" id="tsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>복붙용 복사</button>
+  <button class="rb" id="inst" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7M9 11l3 3 3-3"/></svg>앱 설치</button>
   <button class="rb" id="clr">이 달 입력 지우기</button>
 </div>
-<div class="warn" id="warn">KSB1(제조 포함)·제품매출원가 엑셀을 올리면 자동으로 채워져요. 노란 칸은 고칠 수 있고, 고친 값은 파란 글씨예요. 지우면 자동값으로 돌아가요.</div>
+<div class="status"><span id="files"></span><span id="warn">이촌봇 데이터를 불러오는 중…</span></div>
 
 <style>
 .wrap{display:grid;grid-template-columns:330px 7px 1200px;gap:14px;align-items:start;width:max-content}
 .vbar{background:#000;align-self:stretch}
+@media(max-width:900px){.wrap{grid-template-columns:1200px}.wrap .vbar{display:none}.wrap .py{order:2;width:330px}}
 .py .h1{background:var(--g1);color:#e46c0a;text-align:center;padding:5px;font-size:14px}
 .py .h2{display:flex;align-items:center;gap:8px;font-size:17px;padding:10px 0 4px 8px}
 .circ{display:inline-grid;place-items:center;width:28px;height:28px;border:1.5px solid currentColor;border-radius:50%;font-size:16px}
@@ -120,7 +150,7 @@ button,input,textarea{font:inherit;color:inherit}
 .calc{display:flex;gap:6px;align-items:center;font-weight:700}
 .calc span{background:#ffc000;padding:3px 14px;font-style:italic;text-decoration:underline}
 </style>
-<div class="sheet">
+<main class="stage" id="stage"><div class="zoomer" id="zoomer">
 <div class="view on" id="v-main">
  <div class="wrap">
   <div class="py">
@@ -189,19 +219,19 @@ button,input,textarea{font:inherit;color:inherit}
     <textarea id="rep" spellcheck="false" style="width:100%;min-height:420px;border:1px solid #bbb;padding:12px;font-size:14px;line-height:1.7"></textarea>
   </div>
 </div>
-</div>
+</div></main>
+<div class="zoombox"><button id="zo" aria-label="축소">−</button><span id="zv">100%</span><button id="zi" aria-label="확대">+</button><button class="zf" id="zfit">맞춤</button></div>
 
 <style>
-.tabs{position:sticky;bottom:0;background:#e6e6e6;border-top:1px solid #c8c8c8;display:flex;gap:1px;padding:0 8px;overflow-x:auto;font-family:"Nanum Gothic",sans-serif}
-.tab{min-height:36px;padding:0 16px;border:0;background:#d9d9d9;color:#333;cursor:pointer;white-space:nowrap;flex:none}
-.tab.g{background:#00b050;color:#fff}
-.tab.bl{background:#0070c0;color:#fff}
-.tab.on{background:#fff;color:var(--green);font-weight:800;box-shadow:inset 0 -3px 0 var(--green)}
+.tabs{display:flex;gap:4px;margin:8px 10px calc(8px + env(safe-area-inset-bottom));padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px;overflow-x:auto;scrollbar-width:none}
+.tab{flex:1;min-height:38px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--mute);cursor:pointer;white-space:nowrap;font-weight:700;font-size:13.5px}
+.tab.on{background:#fff;color:#0b0d10}
+.tab i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:1px}
 </style>
 <nav class="tabs" id="tabs">
-  <button class="tab on" data-v="main">이촌</button>
-  <button class="tab bl" data-v="ref">③ 참고사항</button>
-  <button class="tab g" data-v="rep">가마감 보고</button>
+  <button class="tab on" data-v="main"><i style="background:#ffff00"></i>이촌 손익</button>
+  <button class="tab" data-v="ref"><i style="background:#0070c0"></i>참고사항</button>
+  <button class="tab" data-v="rep"><i style="background:#00b050"></i>가마감 보고</button>
 </nav>
 
 <script src="xlsx.full.min.js"></script>
@@ -274,21 +304,61 @@ function rows(){
 const PYROWS=()=>{const R=[['sales','순매출액',0,'c'],['cogs','매출원가',0,'c'],['goods','제상품원가',1,'c'],['real','본사,식유통,직사입 실금액',1,'c'],['margin','출하마진',1,'c'],['gisa','제조기사',1,'c'],['store','점포비용',0,'b'],['labor','인건비',1,'b'],['mfgsup','제조 지원',1,'b'],['supply','소모품비',1,'b'],['dep','감가상각비',1,'b'],['rent','임차료',1,'b'],['power','전력비',1,'b'],['fee','지급수수료',1,'b'],['etc','기타',1,'b']];
   for(const s of etcNames())R.push(['e:'+s,s,2,'']);R.push(['nonop','점포영업외수지',0,''],['int1','점포보증금이자',1,''],['int2','시설투자비이자',1,''],['profit','점포이익',0,'p']);return R};
 
+/* ---------- 이촌봇 데이터 (같은 주소의 ichon-bot/data.enc) ---------- */
+const BOT={pl:null,prog:null,ok:false};
+const PLMAP={sales:'순매출액',cogs:'매출원가',real:'제상품원가',margin:'출하마진변경',gisa:'제조기사',store:'일반관리비',labor:'인건비',mfgsup:'제조지원',supply:'소모품비',dep:'감가상각비',rent:'임차료',power:'전력비',fee:'지급수수료',etc:'기타경비','e:통신비':'통신비','e:수도비':'수도비','e:여비교통비':'여비교통비','e:세금과공과':'세금과공과','e:보험료':'보험료','e:관리비':'관리비','e:광고선전비':'광고선전비','e:운반비':'운반비','e:연료비':'연료비','e:수선비':'수선비','e:잡비':'잡비','e:물류비':'물류비','e:제휴카드+HPC':'제휴카드',nonop:'직접영업외수지',int1:'보증금이자',int2:'투자비이자',profit:'점포이익'};
+const FMAP={'순매출액':'b:sales','본사,식유통,직사입 실금액':'b:real','출하마진':'b:margin','제조기사':'gisa','인건비':'labor','제조 지원':'mfgsup','소모품비':'supply','감가상각비':'dep','임차료':'rent','전력비':'power','지급수수료':'fee','점포보증금이자':'int1','시설투자비이자':'int2','순매출':'b:sales'};
+const NMAP={'제조 지원':'mfgsup','감가상각비':'dep','지급수수료':'fee','인건비':'labor','소모품비':'supply','임차료':'rent','전력비':'power','순매출액':'b:sales','제조기사':'gisa'};
+function plMonth(ym){const P=BOT.pl;if(!P)return null;const i=P.months.indexOf(ym);if(i<0)return null;const idx={};P.items.forEach((it,j)=>{if(!(it.name in idx))idx[it.name]=j});
+  const o={};for(const [k,nm] of Object.entries(PLMAP))if(nm in idx)o[k]=(P.v[i][idx[nm]]||0)/1000;o.goods=(o.real||0)+(o.margin||0);return o}
+function prevYM(ym){const [y,m]=ym.split('-');return `${+y-1}-${m}`}
+function botPy(){return plMonth(prevYM(mk()))||{}}
+function botCur(){
+  const o={},nt={};let bep=null;const pr=BOT.prog;
+  if(pr&&pr.month===mk()){
+    const w=(pr.weekly||[]).slice(-1)[0];
+    if(w){Object.assign(o,{prog:w.sales,target:w.target,hq:w.hq,mrate:w.sales?w.margin/w.sales*100:0,sik:w.food,jik:w.direct,liq:w.liquor,inv0:w.inv_prev,inv1:w.inv_cur})}
+    const F=pr.forecast;
+    if(F){if(F.month_target)o['b:target']=F.month_target;
+      for(const [lab,val] of F.rows||[]){if(FMAP[lab])o[FMAP[lab]]=val;else if(CORE.ETC.includes(lab))o['e:'+lab]=val}
+      for(const [lab,tx] of Object.entries(F.notes||{})){const k=NMAP[lab]||(CORE.ETC.includes(lab)?'e:'+lab:null);if(k)nt[k]=tx}
+      if(F.bep)bep=F.bep}
+  }else{const P=plMonth(mk());if(P){o.prog=P.sales;o['b:sales']=P.sales;o['b:real']=P.real;o['b:margin']=P.margin;
+    for(const k of ['gisa','labor','mfgsup','supply','dep','rent','power','fee','int1','int2'])o[k]=P[k];
+    for(const k of Object.keys(P))if(k.startsWith('e:'))o[k]=P[k];o.__pl=1}}
+  return {o,nt,bep};
+}
+async function loadBot(){
+  const w=$('#warn');
+  try{
+    const buf=new Uint8Array(await (await fetch('../ichon-bot/data.enc?'+Date.now(),{cache:'no-store'})).arrayBuffer());
+    const salt=buf.slice(0,16),iv=buf.slice(16,28),ct=buf.slice(28);
+    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode('pc2362'),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    const gz=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct);
+    const j=JSON.parse(await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+    BOT.pl=j['pl.json'];BOT.prog=j['prog.json'];BOT.ok=true;
+    const ms=BOT.pl.months;WARN=`이촌봇 손익 ${ms[0].replace('-','.')}~${ms[ms.length-1].replace('-','.')} 연결됨 · 노란 칸은 고칠 수 있어요`;w.textContent=WARN;
+  }catch(e){WARN='이촌봇 데이터를 못 불러왔어요. 엑셀을 올리거나 직접 입력해 주세요.';w.textContent=WARN}
+  render();
+}
+let WARN='';
+
 let rq=0;const later=()=>{if(rq)return;rq=setTimeout(()=>{rq=0;render()},0)};
 let last=null;
 function compute(){
-  const auto=CORE.auto(st.ksb,st.out),ov=M().ov;
-  const v=(k,d)=>{const o=n(ov[k]);if(o!==null)return o;if(auto[k]!==undefined)return auto[k];return d??0};
+  const auto=CORE.auto(st.ksb,st.out),ov=M().ov,cur=botCur();
+  const v=(k,d)=>{const o=n(ov[k]);if(o!==null)return o;if(auto[k]!==undefined)return auto[k];if(cur.o[k]!==undefined&&cur.o[k]!==null)return cur.o[k];return d??0};
   const {t,b}=CORE.calc(v,etcNames());
-  return {t,b,ov};
+  return {t,b,ov,cur};
 }
-const pyv=()=>{const y=M().py,o={};for(const [k,v] of Object.entries(y))o[k]=n(v);return o};
+const pyv=()=>{const o={...botPy()};for(const [k,v] of Object.entries(M().py)){const x=n(v);if(x!==null)o[k]=x}return o};
 const inp=(k,val,ov,pct)=>`<input class="yin ${n(ov[k])!==null?'ov':''}" data-ov="${esc(k)}" inputmode="decimal" value="${esc(pct?(val?val.toFixed(2)+'%':''):(fm(val)==='-'?'':fm(val)))}">`;
 
 function render(){
   {const [y,m]=mk().split('-');$('#mlab').textContent=`${y}년 ${Number(m)}월`}
-  const {t,b,ov}=compute(),py=pyv(),P=t.prog||NaN,Sl=b.sales||NaN;last={t,b,py};
-  $('#files').innerHTML=`<span class="chip ${st.ksb?'ok':''}">${st.ksb?'KSB1 ✓ '+esc(st.ksb.ym):'KSB1 대기'}</span> <span class="chip ${st.out?'ok':''}">${st.out?'제품매출원가 ✓':'제품매출원가 대기'}</span>`+(st.bad?` <span class="chip">인식 못 함: ${esc(st.bad)}</span>`:'');
+  const {t,b,ov,cur}=compute(),py=pyv(),P=t.prog||NaN,Sl=b.sales||NaN;last={t,b,py};
+  $('#files').innerHTML=`<span class="chip ${BOT.ok?'ok':''}">이촌봇${BOT.ok?' ✓':''}</span> <span class="chip ${st.ksb?'ok':''}">KSB1${st.ksb?' ✓':''}</span> <span class="chip ${st.out?'ok':''}">제품매출원가${st.out?' ✓':''}</span>`+(st.bad?` <span class="chip">인식 못 함: ${esc(st.bad)}</span>`:'');
 
   const r=x=>p(x/P*100);
   const Y=(k,val,pct)=>`<td class="y">${inp(k,val,ov,pct)}</td>`;
@@ -307,8 +377,8 @@ function render(){
    `<tr><td class="lab">당월 재고</td>${Y('inv1',t.inv1)}<td style="background:#e7e6e6"></td></tr>`+
    `<tr><td class="lab">재고차이 (전월대비)</td><td class="num">${f(t.invd)}</td><td class="num gr">${t.invd?p(-t.invd/P*100):''}</td></tr>`;
 
-  const nt=M().note;
-  let h=`<colgroup><col style="width:56px"><col style="width:90px"><col style="width:180px"><col style="width:84px"><col style="width:72px"><col style="width:270px"><col style="width:78px"><col style="width:86px"><col></colgroup>`+
+  const nt={...cur.nt,...M().note};
+  let h=`<colgroup><col style="width:56px"><col style="width:90px"><col style="width:180px"><col style="width:84px"><col style="width:80px"><col style="width:270px"><col style="width:78px"><col style="width:86px"><col></colgroup>`+
    `<tr><th class="big" colspan="3" rowspan="2">월 마감 예상</th><th class="ic dl" colspan="2" style="border-bottom:0">이촌</th><th class="dl" rowspan="2" style="font-size:14px">점포 특이사항 기입 (비용이월 등)</th><th class="yoy dl" colspan="2" style="border-bottom:0">전년대비<small>(전년동월실적이 있는 경우)</small></th><th class="sl" rowspan="2" style="font-size:15px">작성 시 참고사항</th></tr>`+
    `<tr><th class="dl" style="border-top:0">금액</th><th style="border-top:0">점유비(%)</th><th class="dl" style="border-top:0">금액</th><th style="border-top:0">점유비(%p)</th></tr>`;
   const refSpan={'b:real':2,'int1':2};const skipRef=new Set(['b:margin','int2']);
@@ -329,9 +399,10 @@ function render(){
   $('#pl').innerHTML=h;
 
   $('#bep').innerHTML=`<tr><th style="width:262px">구분</th><th style="width:80px">값</th></tr>`+
-   `<tr><td style="text-align:center;color:#0000ff">점포이익 BEP</td><td class="num it" style="background:#ffc000"></td></tr>`+
-   `<tr><td style="text-align:center;color:#888">점포이익 고정비</td><td class="num it" style="color:#888"></td></tr>`+
-   `<tr><td style="text-align:center;color:#888">변동비</td><td class="num it" style="color:#888"></td></tr>`;
+   `<tr><td style="text-align:center;color:#0000ff">점포이익 BEP</td><td class="num it" style="background:#ffc000">${cur.bep?f(cur.bep.bep):''}</td></tr>`+
+   `<tr><td style="text-align:center;color:#888">점포이익 고정비</td><td class="num it" style="color:#888">${cur.bep?f(cur.bep.fixed):''}</td></tr>`+
+   `<tr><td style="text-align:center;color:#888">변동비</td><td class="num it" style="color:#888">${cur.bep?f(cur.bep.var):''}</td></tr>`;
+  $('#calcv').textContent=cur.bep&&cur.bep.gap!=null?f(cur.bep.gap):'\u00a0';
   const yy=String(mk()).slice(2,4),py2=String((Number(yy)||27)-1).padStart(2,'0');
   const G=b.gisa+b.mfgsup,pG=(py.gisa||0)+(py.mfgsup||0);
   $('#gs').innerHTML=`<tr><th style="width:262px">${yy}년</th><th style="width:80px">값</th><th style="width:78px">점유비(%)</th></tr>`+
@@ -344,8 +415,8 @@ function render(){
    `<tr class="dk"><td style="text-align:center">점포비용 - 제조지원</td><td class="num">${f(py.mfgsup)}</td><td class="num">${py.sales&&py.mfgsup?p(py.mfgsup/py.sales*100):''}</td></tr>`+
    `<tr class="dk"><td style="text-align:center">TOTAL</td><td class="num">${pG?f(pG):''}</td><td class="num">${pG&&py.sales?p(pG/py.sales*100):''}</td></tr>`;
 
-  const yv=M().py;
-  $('#py').innerHTML=`<tr><th></th><th style="width:96px">금액</th><th style="width:70px">점유비(%)</th></tr>`+PYROWS().map(([k,lab,lv,rc])=>{const x=n(yv[k]);return `<tr class="${rc}"><td class="${lv===1?'l1':lv===2?'l2':''}">${esc(lab)}</td><td class="in"><input class="yin ${x!==null&&x<0?'neg':''}" data-py="${esc(k)}" inputmode="decimal" value="${esc(x===null?(yv[k]??''):(x<0?'('+Math.abs(Math.round(x)).toLocaleString('ko-KR')+')':Math.round(x).toLocaleString('ko-KR')))}"></td><td class="num">${k!=='sales'&&py.sales&&x!==null?p(x/py.sales*100):''}</td></tr>`}).join('');
+  const yv={},uv=M().py;for(const [k,x] of Object.entries(py))yv[k]=x;
+  $('#py').innerHTML=`<tr><th></th><th style="width:96px">금액</th><th style="width:70px">점유비(%)</th></tr>`+PYROWS().map(([k,lab,lv,rc])=>{const x=yv[k]===undefined?null:yv[k],own=n(uv[k])!==null;return `<tr class="${rc}"><td class="${lv===1?'l1':lv===2?'l2':''}">${esc(lab)}</td><td class="in"><input class="yin ${x!==null&&x<0?'neg':''} ${own?'ov':''}" data-py="${esc(k)}" inputmode="decimal" value="${esc(x===null?'':(x<0?'('+Math.abs(Math.round(x)).toLocaleString('ko-KR')+')':Math.round(x).toLocaleString('ko-KR')))}"></td><td class="num">${k!=='sales'&&py.sales&&x!==null?p(x/py.sales*100):''}</td></tr>`}).join('');
 
   const LN={gisa:'매출원가-제조기사',jik:'진행원가-직사입',hqk:'본사출하(제품매출원가 파일 없을 때)',loss:'양식에 없음 (폐기·실사)',labor:'점포비용-인건비',supply:'점포비용-소모품비',dep:'점포비용-감가상각비',rent:'점포비용-임차료',power:'점포비용-전력비',fee:'점포비용-지급수수료',etc:'점포비용-기타'};
   if(st.ksb){
@@ -400,8 +471,7 @@ function outRows(){
     o.push([(lv===2?'    ':lv===1?'  ':'')+lab,r(val),key==='sales'||key==='target'?'':Math.round(val/Sl*1000)/10,M().note[k]||'',pv&&key!=='target'?Math.round((val/pv-1)*1000)/10:'',pv&&py.sales&&key!=='sales'&&key!=='target'?Math.round((val/Sl-pv/py.sales)*1000)/10:''])}
   return o;
 }
-const WARN=$('#warn').textContent;
-const flash=m=>{const w=$('#warn');w.textContent='✓ '+m;clearTimeout(flash.t);flash.t=setTimeout(()=>w.textContent=WARN,4000)};
+const flash=m=>{const w=$('#warn');w.textContent='✓ '+m;w.classList.add('flash');clearTimeout(flash.t);flash.t=setTimeout(()=>{w.textContent=WARN;w.classList.remove('flash')},4000)};
 $('#tsv').onclick=async()=>{const t=outRows().map(r=>r.join('\t')).join('\n');try{await navigator.clipboard.writeText(t);flash('표를 복사했어요. 엑셀에 붙여넣으세요.')}catch(e){flash('복사가 막혔어요. 엑셀 다운로드를 써주세요.')}};
 $('#dl').onclick=async()=>{
   const wb=XLSX.utils.book_new(),{t}=last;
@@ -417,9 +487,41 @@ $('#dl').onclick=async()=>{
 };
 $('#copy').onclick=async()=>{const t=$('#rep');try{await navigator.clipboard.writeText(t.value);$('#copied').textContent='복사했어요.'}catch(e){t.select();$('#copied').textContent='선택해 두었어요. 길게 눌러 복사하세요.'}};
 
+/* ---------- 두 손가락 확대·축소 ---------- */
+const stage=$('#stage'),zm=$('#zoomer');let Z=1;
+function setZ(z,cx,cy){z=Math.min(2.5,Math.max(.3,z));const r=stage.getBoundingClientRect();cx=cx??r.width/2;cy=cy??r.height/2;
+  const px=(stage.scrollLeft+cx)/Z,py2=(stage.scrollTop+cy)/Z;Z=z;zm.style.zoom=z;stage.scrollLeft=px*z-cx;stage.scrollTop=py2*z-cy;$('#zv').textContent=Math.round(z*100)+'%'}
+const fitZ=()=>{zm.style.zoom=1;const w=zm.scrollWidth;setZ(Math.min(1,(stage.clientWidth-4)/w),0,0);stage.scrollLeft=0};
+let pin=null;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+stage.addEventListener('touchstart',e=>{if(e.touches.length===2){const r=stage.getBoundingClientRect();pin={d:dist(e.touches),z:Z,r}}},{passive:true});
+stage.addEventListener('touchmove',e=>{if(pin&&e.touches.length===2){e.preventDefault();const t=e.touches;setZ(pin.z*dist(t)/pin.d,(t[0].clientX+t[1].clientX)/2-pin.r.left,(t[0].clientY+t[1].clientY)/2-pin.r.top)}},{passive:false});
+stage.addEventListener('touchend',e=>{if(e.touches.length<2&&pin){pin=null;S.zoom=Z;save()}});
+stage.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();const r=stage.getBoundingClientRect();setZ(Z*(e.deltaY<0?1.1:1/1.1),e.clientX-r.left,e.clientY-r.top);S.zoom=Z;save()}},{passive:false});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+$('#zi').onclick=()=>{setZ(Z*1.15);S.zoom=Z;save()};$('#zo').onclick=()=>{setZ(Z/1.15);S.zoom=Z;save()};$('#zfit').onclick=()=>{fitZ();S.zoom=Z;save()};
+/* ---------- 앱 설치 ---------- */
+let dp=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#inst').hidden=false});
+$('#inst').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice.catch(()=>{});dp=null;$('#inst').hidden=true};
+
 render();
+if(S.zoom)setZ(+S.zoom,0,0);else if(innerWidth<900)setZ(Math.min(1,(stage.clientWidth-4)/720),0,0);else fitZ();
+if(matchMedia('(pointer:coarse)').matches&&!S.hinted){const h=document.createElement('div');h.className='hint';h.textContent='두 손가락으로 벌리거나 오므려서 확대·축소';stage.appendChild(h);setTimeout(()=>h.style.opacity=0,2600);setTimeout(()=>h.remove(),3200);S.hinted=1;save()}
+loadBot();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
+<script id="appedge">(function(){if(window.__aedge)return;window.__aedge=1;
+var A=[['ichon-schedule','📅','스케쥴표','근무 스케쥴 시트'],['ichon-bot','🤖','이촌봇','매출·로스·손익'],['card-proof','🧾','법카증빙','법인카드 사용증빙'],['ichon-pl','📊','손익봇','월마감·주간손익']],base='https://cmjungspc-afk.github.io/',cur=(location.pathname.match(/\/(ichon-schedule|ichon-bot|card-proof|ichon-pl)\//)||[])[1]||'';
+var st=document.createElement('style');st.textContent='#aedge{position:fixed;top:112px;right:0;z-index:55;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-tap-highlight-color:transparent}#aedge .aeh{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:38px;height:78px;padding:0;white-space:nowrap;word-break:keep-all;padding:0;border:1px solid rgba(255,255,255,.34);border-right:0;border-radius:12px 0 0 12px;background:rgba(30,33,39,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#e3e7ee;font:700 11px/1 inherit;letter-spacing:0;cursor:pointer;box-shadow:-2px 2px 10px rgba(0,0,0,.28);transition:background .2s,color .2s}#aedge .aeh::after{content:"";position:absolute;top:-20%;left:-90%;width:60%;height:140%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:aesw 3.6s ease-in-out infinite;pointer-events:none}@keyframes aesw{0%,55%{left:-90%}100%{left:140%}}#aedge.open .aeh::after{animation:none;opacity:0}@media (prefers-reduced-motion:reduce){#aedge .aeh::after{animation:none;opacity:0}}#aedge .aeh b{font-size:17px;font-weight:500;line-height:1}#aedge .aeh:hover,#aedge.open .aeh{background:rgba(40,43,50,.92);color:#fff}#aedge .aeh:active{filter:brightness(.9)}#aedge .aep{position:absolute;top:0;right:0;width:226px;padding:10px;border-radius:14px 0 0 14px;background:#16181d;border:1px solid rgba(255,255,255,.12);border-right:0;box-shadow:-4px 6px 22px rgba(0,0,0,.4);transform:translateX(105%);transition:transform .22s ease;visibility:hidden}#aedge.open .aep{transform:none;visibility:visible}#aedge .aet{display:flex;align-items:center;justify-content:space-between;font:600 12px/1 inherit;color:#8b93a0;letter-spacing:.08em;margin:0 0 4px 4px}#aedge .aex{width:36px;height:36px;border:0;border-radius:9px;background:rgba(255,255,255,.07);color:#cfd4dc;font:600 13px/1 inherit;cursor:pointer;padding:0}#aedge .aex:active{background:rgba(255,255,255,.18)}#aedge .aea i img{display:block;width:34px;height:34px;border-radius:8px;object-fit:cover}#aedge .aea{display:flex;align-items:center;gap:9px;padding:8px 9px;margin-top:4px;border-radius:10px;color:#e6e9ee;text-decoration:none;background:rgba(255,255,255,.04);border:1px solid transparent}#aedge .aea i{font-style:normal;font-size:18px}#aedge .aea span{display:block;font:600 15.5px/1.1 inherit}#aedge .aea small{display:block;font:400 12px/1.2 inherit;color:#8b93a0;margin-top:3px}#aedge .aea.cur{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);pointer-events:none}#aedge .aea.cur small{color:#aab1bd}#aedge .aea:active{background:rgba(255,255,255,.14)}@media print{#aedge{display:none}}';
+document.head.appendChild(st);
+var d=document.createElement('div');d.id='aedge';
+d.innerHTML='<button type="button" class="aeh" aria-label="다른 앱으로 이동" aria-expanded="false"><b>⇄</b><em style="font-style:normal;text-align:center;line-height:1.2">앱<br>전환</em></button><div class="aep" role="menu"><div class="aet"><span>앱 전환</span><button type="button" class="aex" aria-label="닫기">✕</button></div>'+A.map(function(a){return'<a class="aea'+(a[0]===cur?' cur':'')+'" role="menuitem" href="'+base+a[0]+'/"><i><img src="'+base+a[0]+'/icon-192.png" alt="" width="34" height="34" onerror="this.replaceWith(document.createTextNode(\''+a[1]+'\'))"></i><div><span>'+a[2]+'</span><small>'+(a[0]===cur?'지금 여기':a[3])+'</small></div></a>'}).join('')+'</div>';
+document.body.appendChild(d);
+var h=d.querySelector('.aeh');function set(o){d.classList.toggle('open',o);h.setAttribute('aria-expanded',String(o))}
+d.querySelector('.aex').addEventListener('click',function(e){e.stopPropagation();set(false)});
+h.addEventListener('click',function(e){e.stopPropagation();set(!d.classList.contains('open'))});
+document.addEventListener('click',function(e){if(!d.contains(e.target))set(false)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)});
+})();</script>
 </body>
 </html>
