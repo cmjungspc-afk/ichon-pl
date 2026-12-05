@@ -130,6 +130,89 @@ button.chip:active{filter:brightness(1.3)}
 </style>
 </head>
 <body>
+<!--boot--><div id="bootx" aria-hidden="true"><style>
+html #bootx{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:radial-gradient(900px 600px at 50% 30%,#121820,#06080b 70%);color:#ece6d8;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;transition:opacity .45s ease,visibility .45s;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html #bootx.out{opacity:0;visibility:hidden}
+html #bootx .bx{width:min(420px,calc(100vw - 32px));padding:20px 20px 16px;border-radius:20px;background:linear-gradient(160deg,#12161d,#0b0d10);border:1px solid #262d38;box-shadow:0 30px 80px -30px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.05);transform:translateY(8px) scale(.98);opacity:0;animation:bxin .5s cubic-bezier(.2,.8,.2,1) forwards!important}
+html #bootx.out .bx{transform:scale(1.03);transition:transform .45s ease}
+@keyframes bxin{to{transform:none;opacity:1}}
+html #bootx .bh{display:flex;align-items:center;gap:14px}
+html #bootx .orb{width:74px;height:74px;flex:none}
+html #bootx .orb svg{width:100%;height:100%;overflow:visible}
+html #bootx .r1{transform-origin:40px 40px;animation:bxs 1.1s linear infinite!important}
+html #bootx .r2{transform-origin:40px 40px;animation:bxs 1.6s linear infinite reverse!important}
+html #bootx .r3{transform-origin:40px 40px;animation:bxs 3s linear infinite!important}
+html #bootx .core{transform-origin:40px 40px;animation:bxp 1.2s ease-in-out infinite!important}
+html #bootx.ok .core{fill:#4ade80;animation:none!important}
+html #bootx.ok .r1,#bootx.ok .r2,#bootx.ok .r3{animation-play-state:paused}
+@keyframes bxs{to{transform:rotate(360deg)}}
+@keyframes bxp{50%{transform:scale(1.35);opacity:.75}}
+html #bootx .bk{font:700 11px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.28em;color:#c8ff2e}
+html #bootx .bt{font-size:21px;font-weight:800;letter-spacing:-.02em;margin:7px 0 4px;color:#fbf7ee}
+html #bootx .bs{font-size:12.5px;opacity:.62;font-variant-numeric:tabular-nums}
+html #bootx ol{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:7px}
+html #bootx li{display:flex;align-items:center;gap:10px;font-size:13.5px;opacity:.38;transition:opacity .2s}
+html #bootx li b{width:18px;height:18px;border-radius:50%;flex:none;border:1.5px solid currentColor;opacity:.5;position:relative}
+html #bootx li small{margin-left:auto;font-size:11px;opacity:.6}
+html #bootx li.run{opacity:1}
+html #bootx li.run b{border-color:#2fd2ff;border-right-color:transparent;opacity:1;animation:bxs .7s linear infinite!important}
+html #bootx li.ok{opacity:.92}
+html #bootx li.ok b{background:#3b7d4f;border-color:#3b7d4f;opacity:1}
+html #bootx li.ok b::after{content:"";position:absolute;left:5.5px;top:2.5px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+html #bootx .bar{height:3px;border-radius:3px;background:rgba(255,255,255,.07);margin:14px 0 10px;overflow:hidden}
+html #bootx .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c8ff2e,#2fd2ff);transition:width .25s ease}
+html #bootx .bf{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11px;opacity:.55}
+html #bootx .bf span::before{content:"◆";color:#c8ff2e;margin-right:5px;font-size:9px}
+html #bootx .skip{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:11px;opacity:.35;letter-spacing:.05em}
+@media (prefers-reduced-motion:reduce){#bootx *{animation-duration:.01s!important}}
+</style>
+<div class="bx"><div class="bh"><div class="orb"><svg viewBox="0 0 80 80"><defs><linearGradient id="bxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c8ff2e"/><stop offset=".5" stop-color="#2fd2ff"/><stop offset="1" stop-color="#b48cff"/></linearGradient></defs>
+<circle cx="40" cy="40" r="34" fill="none" stroke="#ffffff14" stroke-width="3"/><circle class="r1" cx="40" cy="40" r="34" fill="none" stroke="url(#bxg)" stroke-width="3" stroke-linecap="round" stroke-dasharray="60 154"/>
+<circle class="r2" cx="40" cy="40" r="25" fill="none" stroke="#2fd2ff" stroke-width="2" stroke-dasharray="18 139" stroke-linecap="round" opacity=".8"/>
+<circle class="r3" cx="40" cy="40" r="16" fill="none" stroke="#c8ff2e" stroke-width="1.5" stroke-dasharray="4 6" opacity=".7"/><circle class="core" cx="40" cy="40" r="5" fill="#c8ff2e"/></svg></div>
+<div><div class="bk">ICHON PL · PROFIT ENGINE</div><div class="bt">손익봇</div><div class="bs" id="bxs">PC이촌점 월마감 · 주간손익</div></div></div>
+<ol id="bxl"></ol><div class="bar"><i id="bxb"></i></div><div class="bf"><span>Engine · Claude</span><span>Excel · SheetJS</span><span>Crypto · Web Crypto</span></div></div>
+<div class="skip">화면을 누르면 건너뛰기</div>
+<script id="bootjs">(function(){var B=document.getElementById('bootx');if(!B)return;
+try{if(sessionStorage.getItem('boot-plbot')){B.remove();return}sessionStorage.setItem('boot-plbot','1')}catch(e){}
+var SFX=(function(style,key){var on=true;try{var q=localStorage.getItem(key);on=q!=='0'}catch(e){}
+var c=null,nb=null,played=0;
+function mk(){if(!on)return null;if(!c){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{c=new C()}catch(e){return null}}return c}
+function ctx(){var x=mk();if(!x)return null;if(x.state==='suspended'){try{x.resume()}catch(e){}}return x.state==='running'?x:null}
+function tone(f,d,ty,v,w,f2){var x=ctx();if(!x)return;var t=x.currentTime+(w||0),o=x.createOscillator(),g=x.createGain();o.type=ty||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d*.8);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(x.destination);o.start(t);o.stop(t+d+.03)}
+function nz(x){if(!nb){nb=x.createBuffer(1,x.sampleRate,x.sampleRate);var a=nb.getChannelData(0);for(var i=0;i<a.length;i++)a[i]=Math.random()*2-1}return nb}
+function burst(d,f,qq,v,w){var x=ctx();if(!x)return;var t=x.currentTime+(w||0),s=x.createBufferSource(),b=x.createBiquadFilter(),g=x.createGain();s.buffer=nz(x);b.type='bandpass';b.frequency.value=f;b.Q.value=qq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(b);b.connect(g);g.connect(x.destination);s.start(t,Math.random()*.8);s.stop(t+d+.03)}
+function swish(d,f0,f1,v,w){var x=ctx();if(!x)return;var t=x.currentTime+(w||0),s=x.createBufferSource(),b=x.createBiquadFilter(),g=x.createGain();s.buffer=nz(x);b.type='bandpass';b.Q.value=.8;b.frequency.setValueAtTime(f0,t);b.frequency.exponentialRampToValueAtTime(f1,t+d*.85);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+d*.35);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(b);b.connect(g);g.connect(x.destination);s.start(t,Math.random()*.6);s.stop(t+d+.05)}
+function hz(m){return 440*Math.pow(2,(m-69)/12)}
+var T={
+ tech:{start:function(){tone(220,.3,'sine',.035,0,900);burst(.015,6000,1,.03,.25)},
+  step:function(k){tone(1500+k*230,.05,'triangle',.05,0,1900+k*230);tone(3600,.06,'sine',.014,.03);burst(.012,6000,1,.03)},
+  done:function(){[72,76,79,83].forEach(function(m,i){tone(hz(m),.9,'sine',.06,i*.07);tone(hz(m)*2,.5,'sine',.012,i*.07)});tone(hz(88),.5,'sine',.02,.3)}},
+ report:{start:function(){swish(.2,1400,4200,.12)},
+  step:function(k){var m=[65,69,72,77,81][k%5];tone(hz(m),.5,'sine',.055);tone(hz(m)*4,.1,'sine',.006)},
+  done:function(){swish(.16,3200,1800,.07);[53,60,65,69,76].forEach(function(m,i){tone(hz(m),.8,'sine',.045,.05+i*.035);tone(hz(m)*4,.12,'sine',.005,.05+i*.035)})}},
+ cute:{start:function(){tone(880,.07,'triangle',.06,0,1320)},
+  step:function(k){var f=hz([72,74,76,79,81][k%5]);[[1,.08],[2,.022],[3,.01]].forEach(function(p){tone(f*p[0],.9,'sine',p[1])})},
+  done:function(){[76,79,84].forEach(function(m,i){var f=hz(m);[[1,.08],[2,.022],[3,.01]].forEach(function(p){tone(f*p[0],1,'sine',p[1],i*.11)})});[96,100].forEach(function(m,i){tone(hz(m),.4,'sine',.018,.36+i*.09)})}},
+ card:{start:function(){swish(.28,500,4200,.14)},
+  step:function(k){tone(1760,.04,'square',.016);burst(.03,3800,1.4,.2);burst(.06,950,2.2,.1,.004);tone(170,.05,'triangle',.04,.002)},
+  done:function(){tone(2093,.7,'sine',.045);tone(4186,.35,'sine',.012);for(var i=0;i<7;i++)burst(.018,2200,3,.1,.12+i*.022)}}
+};
+var P=T[style]||T.tech;
+function go(fn){try{var x=mk();if(!x)return;if(x.state==='running')fn();else x.resume().then(function(){if(x.state==='running')fn()}).catch(function(){})}catch(e){}}
+function unlock(){try{ctx()}catch(e){}}
+['pointerdown','touchstart','keydown'].forEach(function(e){addEventListener(e,unlock,{once:true,passive:true})});
+var wt=null;function ready(cb,hint){var x=mk();if(!x){cb();return}try{x.resume()}catch(e){}setTimeout(function(){if(x.state==='running'){cb();return}try{hint()}catch(e){}var fin=false;function f(){if(fin)return;fin=true;wt=null;cb()}wt=function(){x.resume().then(f,f)};setTimeout(f,2200)},90)}
+return{ready:ready,waiting:function(){return!!wt},release:function(){if(wt)wt()},start:function(){try{P.start()}catch(e){}},step:function(k){try{P.step(k)}catch(e){}},done:function(){played=1;try{P.done()}catch(e){}},tap:function(){if(played)return;played=1;go(P.done)}}})((document.documentElement.getAttribute('data-theme')||'tech'),'ib_sound');
+var S=["보안 모듈 로드 · AES-256", "이촌봇 손익 데이터 연결", "엑셀 엔진 준비 · SheetJS", "월마감 예상 · 전년비 계산", "손익 시트 렌더링"],L=document.getElementById('bxl'),bar=document.getElementById('bxb'),sub=document.getElementById('bxs'),t0=performance.now(),k=0,done=false;
+L.innerHTML=S.map(function(s){return '<li><b></b><span>'+s+'</span><small></small></li>'}).join('');var li=L.children;
+function end(){if(done)return;done=true;B.classList.add('out');setTimeout(function(){B.remove()},500)}
+B.addEventListener('click',function(){if(SFX.waiting()){SFX.release();return}SFX.tap();end()});
+function tick(){if(done)return;if(k>0){li[k-1].className='ok';li[k-1].lastChild.textContent='완료'}
+ bar.style.width=(k/S.length*100)+'%';sub.textContent='시스템 준비 중 · '+((performance.now()-t0)/1000).toFixed(1)+'s';
+ if(k<S.length){if(k===0)SFX.start();SFX.step(k);li[k].className='run';li[k].lastChild.textContent='진행 중';k++;setTimeout(tick,230+Math.random()*170)}
+ else{SFX.done();B.classList.add('ok');sub.textContent='준비 완료 · '+((performance.now()-t0)/1000).toFixed(1)+'s';setTimeout(end,420)}}
+SFX.ready(function(){var q=B.querySelector('.skip');if(q)q.textContent='화면을 누르면 건너뛰기';setTimeout(tick,260);setTimeout(end,4200)},function(){var q=B.querySelector('.skip');if(q)q.textContent='🔊 화면을 터치하면 소리와 함께 시작돼요'})})();</script></div><!--/boot-->
 
 <header class="top-bar">
   <div class="brand"><img src="icon-192.png" alt=""><div><b>손익봇</b><small>PC이촌점 · 월마감 · 주간손익</small></div></div>
