@@ -101,6 +101,31 @@ button,input,textarea{font:inherit;color:inherit}
 .lockchip{cursor:pointer}
 button.chip{background:transparent;cursor:pointer;min-height:28px;font-family:inherit}
 button.chip:active{filter:brightness(1.3)}
+.stage[hidden],.zoombox[hidden]{display:none!important}
+.statp{flex:1;overflow:auto;margin:0 10px;padding:16px 14px 24px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.statp h2{margin:0;font-size:19px;letter-spacing:-.01em}.statp .sm{font-size:12px;color:var(--mute)}
+.statp .hd{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:14px}
+.statp .live{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.statp .lc{border-radius:14px;padding:12px 10px;background:#0b0d10;border:1px solid var(--line);position:relative;overflow:hidden}
+.statp .lc .n{font:800 30px/1 var(--ui);font-variant-numeric:tabular-nums}
+.statp .lc .a{font-size:12px;color:var(--mute);margin-top:6px;font-weight:600}
+.statp .lc .dot{position:absolute;top:10px;right:10px;width:8px;height:8px;border-radius:50%}
+.statp .lc .dot.on{animation:sdot 1.6s ease-out infinite}
+@keyframes sdot{0%{box-shadow:0 0 0 0 currentColor}100%{box-shadow:0 0 0 10px transparent}}
+.statp .tot{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:13px;color:var(--mute)}
+.statp .tot b{font-size:22px;color:var(--tx)}
+.statp .card{border-radius:14px;background:#0b0d10;border:1px solid var(--line);padding:14px;margin-bottom:12px}
+.statp .card h3{margin:0 0 10px;font-size:14px}
+.statp table{width:100%;border-collapse:collapse;font-size:13px}
+.statp td,.statp th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.statp th{color:var(--mute);font-weight:600;font-size:12px}.statp td:first-child,.statp th:first-child{text-align:left}
+.statp .lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--mute);margin-top:8px}
+.statp .lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.statp .lock{text-align:center;padding:60px 10px}.statp .lock button{margin-top:14px}
+.statp .seg2{display:inline-flex;background:#0b0d10;border:1px solid var(--line);border-radius:999px;padding:3px}
+.statp .seg2{flex:none}.statp .seg2 button{white-space:nowrap;border:0;background:transparent;color:var(--mute);font:700 12px var(--ui);padding:6px 10px;border-radius:999px;cursor:pointer}
+.statp .seg2 button.on{background:#fff;color:#0b0d10}
+@media(max-width:520px){.statp .live{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .hint{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(20,23,28,.9);color:#e8eaee;font:600 12px/1 var(--ui);padding:8px 12px;border-radius:999px;z-index:30;pointer-events:none;transition:opacity .4s}
 </style>
 <style id="stxcss">
@@ -414,7 +439,8 @@ SFX.ready(function(){var q=B.querySelector('.skip');if(q)q.textContent='화면�
   </div>
 </div>
 </div></main>
-<div class="zoombox"><button id="zo" aria-label="축소">−</button><span id="zv">100%</span><button id="zi" aria-label="확대">+</button><button class="zf" id="zfit">맞춤</button></div>
+<section class="statp" id="statp" hidden></section>
+<div class="zoombox" id="zoombox"><button id="zo" aria-label="축소">−</button><span id="zv">100%</span><button id="zi" aria-label="확대">+</button><button class="zf" id="zfit">맞춤</button></div>
 
 <style>
 .tabs{display:flex;gap:4px;margin:8px 10px calc(8px + env(safe-area-inset-bottom));padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px;overflow-x:auto;scrollbar-width:none}
@@ -428,10 +454,12 @@ SFX.ready(function(){var q=B.querySelector('.skip');if(q)q.textContent='화면�
   <button class="tab" data-v="out"><i style="background:#f79646"></i>제품매출원가</button>
   <button class="tab" data-v="ref"><i style="background:#0070c0"></i>참고사항</button>
   <button class="tab" data-v="rep"><i style="background:#00b050"></i>가마감 보고</button>
+  <button class="tab" data-v="stat"><i style="background:#ff6b8b"></i>접속통계</button>
 </nav>
 
 <script src="xlsx.full.min.js"></script>
 <script src="core.js"></script>
+<script src="ptrack.js" data-app="ichon-pl"></script>
 <script src="inapp.js"></script>
 <script>
 {
@@ -454,7 +482,7 @@ const today=new Date();
 const shiftM=d=>{setTimeout(()=>{restoreFiles();render()},0);const [y,m]=$('#mon').value.split('-').map(Number);const t=new Date(y,m-1+d,1);$('#mon').value=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}`;S.cur=$('#mon').value;save();render()};
 $('#mp').onclick=()=>shiftM(-1);$('#mn').onclick=()=>shiftM(1);
 
-const setTab=v=>{document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));S.tab=v;save()};
+const setTab=v=>{document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));const st2=v==='stat';$('#stage').hidden=st2;$('#zoombox').hidden=st2;$('#statp').hidden=!st2;if(st2)window.__statOpen&&__statOpen();else window.__statClose&&__statClose();S.tab=v;save()};
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)setTab(b.dataset.v)});
 setTab(['main','ksb','out','ref','rep'].includes(S.tab)?S.tab:'main');
 
@@ -814,6 +842,50 @@ document.addEventListener('click',e=>{const t=e.target;
   else if(t.closest('[data-kg],[data-og],[data-km],[data-om],.stx-tg,#lock,#inst,#instClose'))SFX2.open()});
 document.addEventListener('change',e=>{if(e.target.matches('[data-ov],[data-py]'))SFX2.calc();else if(e.target.matches('[data-note]'))SFX2.key()});
 document.addEventListener('keydown',e=>{if(e.target.matches&&e.target.matches('[data-ov],[data-py],[data-note],#kq,#oq')&&e.key.length===1)SFX2.key()});
+
+/* ---------- 접속 통계 (관리자) ---------- */
+const APPS=[['ichon-bot','이촌봇','#c6f432'],['ichon-schedule','스케쥴표','#4f9dff'],['card-proof','법카증빙','#2fd2ff'],['ichon-pl','손익봇','#ffd43b']];
+const STV={days:14,unsub:null,live:{},rows:[],err:''};
+const dk=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function statLock(){$('#statp').innerHTML=`<div class="lock"><div style="font-size:40px">📡</div><h2>접속통계</h2><p class="sm">관리자만 볼 수 있어요</p><button class="rb pri" id="stUn">🔒 비밀번호 입력</button></div>`;
+  $('#stUn').onclick=()=>askPw(()=>window.__statOpen())}
+async function statLoad(){const P=window.__ptrack;if(!P){STV.err='접속 기록 모듈을 못 불러왔어요';return}
+  try{const db=await P.ready;const from=new Date();from.setDate(from.getDate()-(STV.days-1));
+    const q=await db.collection('pstats').where('day','>=',dk(from)).get();STV.rows=q.docs.map(d=>d.data());STV.err='';
+    if(!STV.unsub){const cut=()=>firebase.firestore.Timestamp.fromMillis(Date.now()-100000);
+      const sub=()=>db.collection('presence').where('t','>',cut()).onSnapshot(sn=>{const L={};sn.forEach(d=>{const x=d.data();L[x.app]=(L[x.app]||0)+1});STV.live=L;statDraw()},e=>{STV.err='실시간 접속 정보를 읽지 못했어요 (보안 규칙 확인)';statDraw()});
+      STV.unsub=sub();STV.re=setInterval(()=>{STV.unsub&&STV.unsub();STV.unsub=sub()},60000)}
+  }catch(e){STV.err='통계를 읽지 못했어요 — Firebase 보안 규칙을 먼저 넣어 주세요'}}
+function statDraw(){if(!unl)return statLock();
+  const days=[];for(let i=STV.days-1;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(dk(d))}
+  const by={};for(const r of STV.rows)by[r.app+'|'+r.day]=r;
+  const today=dk(new Date()),liveT=APPS.reduce((a,x)=>a+(STV.live[x[0]]||0),0);
+  let h=`<div class="hd"><div><h2>📡 접속통계</h2><div class="sm">기기 기준 · 이름 없이 숫자만 · ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})} 기준</div></div><span class="seg2"><button data-sd="7" class="${STV.days===7?'on':''}">7일</button><button data-sd="14" class="${STV.days===14?'on':''}">14일</button><button data-sd="30" class="${STV.days===30?'on':''}">30일</button></span></div>`;
+  if(STV.err)h+=`<div class="card" style="border-color:#5a4c1e;color:#f2dc8c">${esc(STV.err)}</div>`;
+  h+=`<div class="tot">지금 접속 중 <b>${liveT}</b>명</div><div class="live">`+APPS.map(([k,n,c])=>{const v=STV.live[k]||0;return `<div class="lc"><i class="dot ${v?'on':''}" style="background:${v?c:'#3a414c'};color:${c}"></i><div class="n" style="color:${v?c:'var(--mute)'}">${v}</div><div class="a">${n}</div></div>`}).join('')+`</div>`;
+  /* 오늘 */
+  const tRow=k=>by[k+'|'+today]||{n:0,d:{},h:{}};
+  h+=`<div class="card"><h3>오늘 (${today.slice(5).replace('-','/')})</h3><table><tr><th>앱</th><th>방문</th><th>기기 수</th></tr>`+APPS.map(([k,n,c])=>{const r=tRow(k);return `<tr><td><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c};margin-right:7px"></i>${n}</td><td>${r.n||0}</td><td>${Object.keys(r.d||{}).length}</td></tr>`}).join('')+`</table></div>`;
+  /* 날짜별 누적 막대 */
+  const tot=days.map(d=>APPS.map(([k])=>(by[k+'|'+d]||{}).n||0));const mx=Math.max(1,...tot.map(a=>a.reduce((x,y)=>x+y,0)));
+  const W=640,H=180,pad=24,bw=(W-pad)/days.length;
+  let sv=`<svg viewBox="0 0 ${W} ${H+22}" style="width:100%;height:auto;display:block">`;
+  for(let g=0;g<=2;g++){const y=H-g*(H-10)/2;sv+=`<line x1="${pad}" x2="${W}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.07)"/><text x="${pad-6}" y="${y+4}" fill="#8b93a0" font-size="10" text-anchor="end">${Math.round(mx*g/2)}</text>`}
+  days.forEach((d,i)=>{let y=H;tot[i].forEach((v,j)=>{if(!v)return;const hgt=v/mx*(H-10);y-=hgt;sv+=`<rect x="${pad+i*bw+bw*.18}" y="${y}" width="${bw*.64}" height="${hgt}" rx="2" fill="${APPS[j][2]}"><title>${d} ${APPS[j][1]} ${v}회</title></rect>`});
+    if(days.length<=14||i%3===0)sv+=`<text x="${pad+i*bw+bw/2}" y="${H+15}" fill="#8b93a0" font-size="10" text-anchor="middle">${d.slice(8)}</text>`});
+  sv+='</svg>';
+  h+=`<div class="card"><h3>날짜별 방문 (최근 ${STV.days}일)</h3>${sv}<div class="lg">${APPS.map(([k,n,c])=>`<span><i style="background:${c}"></i>${n} ${days.reduce((a,d)=>a+((by[k+'|'+d]||{}).n||0),0)}회</span>`).join('')}</div></div>`;
+  /* 시간대별 */
+  const hrs=Array(24).fill(0);for(const r of STV.rows)for(const [hh,v] of Object.entries(r.h||{}))hrs[+hh]+=v;const hm=Math.max(1,...hrs);
+  let hv=`<svg viewBox="0 0 640 140" style="width:100%;height:auto;display:block">`;hrs.forEach((v,i)=>{const bh=v/hm*110;hv+=`<rect x="${i*26.6+3}" y="${118-bh}" width="20" height="${bh}" rx="3" fill="${i>=6&&i<=10?'#c6f432':i>=17&&i<=22?'#ffd43b':'#4f9dff'}" opacity="${v?1:.15}"><title>${i}시 ${v}회</title></rect>`;if(i%3===0)hv+=`<text x="${i*26.6+13}" y="134" fill="#8b93a0" font-size="10" text-anchor="middle">${i}시</text>`});hv+='</svg>';
+  h+=`<div class="card"><h3>시간대별 (최근 ${STV.days}일 합계)</h3>${hv}</div>`;
+  /* 앱별 합계 */
+  h+=`<div class="card"><h3>앱별 합계 (최근 ${STV.days}일)</h3><table><tr><th>앱</th><th>방문</th><th>기기 수</th><th>하루 평균</th></tr>`+APPS.map(([k,n,c])=>{let v=0;const dv=new Set();for(const d of days){const r=by[k+'|'+d];if(r){v+=r.n||0;Object.keys(r.d||{}).forEach(x=>dv.add(x))}}return `<tr><td>${n}</td><td>${v}</td><td>${dv.size}</td><td>${(v/STV.days).toFixed(1)}</td></tr>`}).join('')+`</table></div>`;
+  $('#statp').innerHTML=h;
+  $('#statp').querySelectorAll('[data-sd]').forEach(b=>b.onclick=async()=>{STV.days=+b.dataset.sd;SFX2.open();await statLoad();statDraw()});
+}
+window.__statOpen=async()=>{if(!unl)return statLock();$('#statp').innerHTML='<div class="lock"><div class="sm">불러오는 중…</div></div>';await statLoad();statDraw()};
+window.__statClose=()=>{if(STV.unsub){STV.unsub();STV.unsub=null;clearInterval(STV.re)}};
 
 /* ---------- 두 손가락 확대·축소 ---------- */
 const stage=$('#stage'),zm=$('#zoomer');let Z=1;
