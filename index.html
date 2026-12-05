@@ -503,6 +503,7 @@ SFX.ready(function(){var q=B.querySelector('.skip');if(q)q.textContent='화면�
 <script src="xlsx.full.min.js"></script>
 <script src="core.js"></script>
 <script src="ptrack.js" data-app="ichon-pl"></script>
+<script src="pstats.js"></script>
 <script src="inapp.js"></script>
 <script>
 {
@@ -930,8 +931,8 @@ function statDraw(){if(!unl)return statLock();
   $('#stSkip').onclick=()=>{const on=!skip;try{on?localStorage.setItem('ptrack_skip','1'):localStorage.removeItem('ptrack_skip')}catch(e){}const P=window.__ptrack;if(on&&P&&P.presenceRef)P.presenceRef.delete().catch(()=>{});SFX2.open();statDraw()};
   $('#statp').querySelectorAll('[data-sd]').forEach(b=>b.onclick=async()=>{STV.days=+b.dataset.sd;SFX2.open();await statLoad();statDraw()});
 }
-window.__statOpen=async()=>{if(!unl)return statLock();$('#statp').innerHTML='<div class="lock"><div class="sm">불러오는 중…</div></div>';await statLoad();statDraw()};
-window.__statClose=()=>{if(STV.unsub){STV.unsub();STV.unsub=null;clearInterval(STV.re)}};
+window.__statOpen=()=>{if(window.PStats)PStats.mount($('#statp'));else{$('#statp').innerHTML='<div class="lock"><div class="sm">통계 모듈을 불러오지 못했어요</div></div>'}};
+window.__statClose=()=>{window.PStats&&PStats.unmount()};
 
 /* ---------- 두 손가락 확대·축소 ---------- */
 const stage=$('#stage'),zm=$('#zoomer');let Z=1;
