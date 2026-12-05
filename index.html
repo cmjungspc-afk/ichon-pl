@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이촌 손익봇</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#217346">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&family=Nanum+Gothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--yel:#ffff00;--g1:#ebf1de;--g2:#f2f5ea;--b1:#b8cce4;--b2:#dce6f1;--b3:#dad8eb;--peach:#fcd5b4;--cream:#fdf2e0;--gray:#ededed;--hdr:#d9d9d9;--red:#ff0000;--navy:#0070c0;--green:#217346}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#e9e9e9;color:#000;font:13px/1.3 "Nanum Gothic Coding","돋움체","DotumChe",monospace}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.neg{color:var(--red)}
+.title{background:var(--green);color:#fff;padding:7px 12px;display:flex;align-items:center;gap:10px;font-family:"Nanum Gothic",sans-serif}
+.title b{font-size:14px}.title span{opacity:.85;font-size:12px}
+.ribbon{background:#f3f3f3;border-bottom:1px solid #c8c8c8;padding:6px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:"Nanum Gothic",sans-serif}
+.rb{min-height:38px;padding:0 12px;border:1px solid #c8c8c8;background:#fff;border-radius:3px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.rb.pri{background:var(--green);color:#fff;border-color:var(--green);font-weight:700}
+.rb.drag{outline:2px dashed var(--green)}
+.rb input[type=month]{border:0;background:transparent;font-size:14px}
+.chip{font-size:12px;padding:3px 8px;border:1px solid #c8c8c8;background:#fff;color:#666;white-space:nowrap}
+.chip.ok{background:#c6efce;border-color:#6aa84f;color:#006100;font-weight:700}
+.warn{background:#fff4ce;color:#5c4400;border-bottom:1px solid #e6d28a;padding:5px 12px;font-size:12px;font-family:"Nanum Gothic",sans-serif}
+.sheet{background:#fff;margin:8px;border:1px solid #c8c8c8;padding:14px;overflow-x:auto}
+.view{display:none}.view.on{display:block}
+.yin{width:100%;height:21px;border:0;background:transparent;text-align:right;padding:0 5px;font:inherit;font-variant-numeric:tabular-nums}
+.yin.ov{background:linear-gradient(225deg,#0070c0 5px,transparent 5px)}
+.yin.rd{color:#f00}
+</style>
+</head>
+<body>
+
+<div class="title"><b>이촌 손익봇</b><span>월마감 · 주간손익 · 단위 천원</span></div>
+<div class="ribbon">
+  <label class="rb pri" id="up" for="fi">📂 엑셀 올리기<input type="file" id="fi" accept=".xlsx,.xls" multiple hidden></label>
+  <span id="files"></span>
+  <span class="rb" style="gap:2px;padding:0 4px"><button id="mp" class="rb" style="min-height:30px;border:0">◀</button><b id="mlab" style="min-width:76px;text-align:center"></b><button id="mn" class="rb" style="min-height:30px;border:0">▶</button><input type="hidden" id="mon"></span>
+  <span style="flex:1"></span>
+  <button class="rb" id="tsv">📋 복붙용 복사</button>
+  <button class="rb" id="dl">⬇ 엑셀 다운로드</button>
+  <button class="rb" id="clr">이 달 입력 지우기</button>
+</div>
+<div class="warn" id="warn">KSB1(제조 포함)·제품매출원가 엑셀을 올리면 자동으로 채워져요. 노란 칸은 고칠 수 있고, 고친 값은 파란 글씨예요. 지우면 자동값으로 돌아가요.</div>
+
+<style>
+.wrap{display:grid;grid-template-columns:330px 7px 1200px;gap:14px;align-items:start;width:max-content}
+.vbar{background:#000;align-self:stretch}
+.py .h1{background:var(--g1);color:#e46c0a;text-align:center;padding:5px;font-size:14px}
+.py .h2{display:flex;align-items:center;gap:8px;font-size:17px;padding:10px 0 4px 8px}
+.circ{display:inline-grid;place-items:center;width:28px;height:28px;border:1.5px solid currentColor;border-radius:50%;font-size:16px}
+#py{border-collapse:collapse;width:100%}
+#py td,#py th{padding:0 5px;height:23px;white-space:nowrap}
+#py th{font-weight:400;text-align:center;border-bottom:1px solid #bbb}
+#py tr.c td{background:#f7f9ee}
+#py tr.b td{background:var(--b2)}
+#py tr.p td{background:var(--peach);font-weight:700;font-style:italic}
+#py td.in{background:transparent;padding:0}
+#py .yin.neg{color:#f00}
+#py td.l1{padding-left:26px}#py td.l2{padding-left:60px}
+</style>
+<style>
+.top{display:grid;grid-template-columns:704px 1fr;gap:12px;margin-bottom:22px}
+.prog{border:1.5px solid #000}
+.prog .h{background:var(--g1);color:var(--red);text-align:center;font-size:17px;padding:6px 0;display:flex;justify-content:center;align-items:center;gap:10px}
+.pgrid{display:grid;grid-template-columns:420px 1fr}
+#prog{border-collapse:collapse;width:100%}
+#prog td,#prog th{border:1px solid #000;height:24px;padding:0 6px;white-space:nowrap}
+#prog th{background:var(--hdr);font-weight:400;font-style:italic;font-size:15px;letter-spacing:2px}
+#prog th.ic{color:var(--navy);font-style:normal;font-size:16px}
+#prog td.g{text-align:center;width:64px}
+#prog td.lab{text-align:center}
+#prog td.y{background:var(--yel);padding:0}
+#prog td.rb2{outline:2px solid #e00;outline-offset:-2px;color:var(--navy)}
+#prog td.gr{color:#888}
+.pmemo{border-left:1px solid #000;border-top:1px solid #000;display:grid;place-items:center;text-align:center;font-size:17px;line-height:1.55;padding:10px}
+.pmemo .r{color:var(--red)}.pmemo .b{color:var(--navy)}
+.tnote{color:var(--red);font-size:12px;line-height:1.5;padding-top:4px}
+</style>
+<style>
+#pl{border-collapse:collapse;border:1.5px solid #000;width:1200px;table-layout:fixed}
+#pl td,#pl th{height:24px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pl th{background:#f2f2f2;font-weight:400;border-bottom:1px solid #000}
+#pl th.big{font-style:italic;font-size:18px;letter-spacing:6px}
+#pl th.ic{color:var(--navy);font-size:16px;padding-bottom:0}
+#pl th.yoy{color:var(--red);font-size:13px;font-weight:700;padding-bottom:0;line-height:1.1}
+#pl th.yoy small{display:block;font-size:8px;font-weight:400}
+#pl .dl{border-left:1px dotted #777}
+#pl .sl{border-left:1.5px solid #000}
+#pl td.y{background:var(--yel)!important;padding:0}
+#pl td.t{padding:0}
+#pl td.t input{width:100%;height:23px;border:0;background:transparent;padding:0 6px;font:inherit;font-size:12px}
+#pl td.ref{font-size:11px;white-space:normal;line-height:1.25;overflow:visible}
+#pl tr.sales td{background:var(--cream)}
+#pl tr.cogs td{background:var(--g1)}
+#pl tr.store td{background:var(--b1)}
+#pl tr.sb td{background:var(--b2)}
+#pl tr.sb td.s1{background:var(--b1)}
+#pl tr.sb td.lab{background:var(--b3)}
+#pl tr.e2 td.s1{background:var(--b1)}#pl tr.e2 td.s2{background:var(--b2)}
+#pl tr.c1 td.s1{background:var(--g1)}
+#pl tr.c1 td.lab.gg{background:var(--g2)}
+#pl tr.non td{background:var(--gray)}
+#pl tr.pf td{background:var(--peach);font-style:italic;font-weight:700;border-top:1px solid #000}
+#pl tr.pf td.ref{font-style:normal;font-weight:400}
+.bot{display:flex;gap:40px;align-items:flex-start;margin-top:4px;padding-top:6px;border-top:2px solid #000;width:1200px}
+.bx h4{margin:4px 0;font-size:13px;color:#666;font-weight:400}
+.bx table{border-collapse:collapse;border:1.5px solid #000}
+.bx td,.bx th{border:1px dotted #777;height:24px;padding:0 8px;white-space:nowrap}
+.bx th{background:#e7e6e6;font-weight:400}
+.bx td.it{font-style:italic}
+.bx tr.cr td{background:#fff2cc;font-style:italic;font-weight:700}
+.bx tr.dk td,.bx tr.dk th{background:#595959;color:#fff;font-style:italic;border-color:#999}
+.calc{display:flex;gap:6px;align-items:center;font-weight:700}
+.calc span{background:#ffc000;padding:3px 14px;font-style:italic;text-decoration:underline}
+</style>
+<div class="sheet">
+<div class="view on" id="v-main">
+ <div class="wrap">
+  <div class="py">
+    <div class="h1">↓ "과거손익확인" 탭에서 붙이기</div>
+    <div class="h2"><span class="circ">1</span> 전년실적</div>
+    <div style="font-size:11px;color:#888;padding:0 0 4px 8px">금액 첫 칸에 엑셀 열을 붙여넣으면 아래로 채워져요</div>
+    <table id="py"></table>
+  </div>
+  <div class="vbar"></div>
+  <div>
+    <div class="top">
+      <div class="prog">
+        <div class="h"><span class="circ">2</span>노란색 셀만 숫자기입해주세요!! (단위 : 천원)</div>
+        <div class="pgrid">
+          <table id="prog"></table>
+          <div class="pmemo"><div>재고조사일(매주수요일)<br>기준 매출실적과 목표,<br>원가기입<br><br><span class="r">진행매출과<br>원가를 파악하기 위함</span><br><span class="b">(주류금액은 평균금액기입)</span><br><br>(노란색 셀 숫자기입_천단<br>위)</div></div>
+        </div>
+      </div>
+      <div class="tnote"><b>본사출하기입시(ZCOR32400) 매출원가(표준)으로<br>기입 후<br>출하마진은 (-)비율(%) 기입 - 출하마진 탭 참조</b><br><br><span style="color:#555">제품매출원가 엑셀을 올리면 매출원가(표준) 합계가<br>본사출하에 자동으로 들어가요.</span></div>
+    </div>
+    <table id="pl"></table>
+    <div class="bot">
+      <div class="bx">
+        <h4>ⓐ 점포이익 BEP</h4>
+        <table id="bep"></table>
+        <h4 style="margin-top:8px">ⓑ 기사인건비 (점포제조+지원)</h4>
+        <table id="gs"></table>
+      </div>
+      <div class="calc" style="margin-left:auto;margin-right:260px">계산금액 → <span id="calcv">&nbsp;</span></div>
+    </div>
+  </div>
+ </div>
+</div>
+
+<style>
+#v-ref h3{font-size:18px;text-align:center;background:var(--g1);padding:6px;margin:0 0 10px;font-weight:400}
+#v-ref h5{font-size:14px;margin:16px 0 4px}
+#v-ref table{border-collapse:collapse;border:1px solid #000;min-width:760px}
+#v-ref td,#v-ref th{border:1px dotted #777;height:24px;padding:0 8px}
+#v-ref th{background:var(--g1);font-weight:400}
+#v-ref td.c{text-align:center}
+#map td.acc{color:#0000ff;text-align:center;background:#fff2cc}
+</style>
+<div class="view" id="v-ref">
+ <div style="width:820px">
+  <h3><span class="circ">3</span> 작성 시 참고사항</h3>
+  <h5>● 원가산출</h5>
+  <table><tr><th>No</th><th>구분</th><th>내용</th></tr>
+   <tr><td class="c">1</td><td class="c">본사출하</td><td>POS주문금액 _ 상품,원료,재료,제품 → 추후 ERP 교육 후 실시간 확인</td></tr>
+   <tr><td class="c">2</td><td class="c">식유통</td><td>식유통 구매금액 (sdms.spcgfs.co.kr) _ 대분류에서 비식품</td></tr>
+   <tr><td class="c">3</td><td class="c">직사입</td><td>점포 자체 구매금액</td></tr></table>
+  <h5>● 출하마진 : 원부재료 생산마진(공장마진)을 돌려주는 개념 → (-)금액 기입必 (기획에서 금액 제공)</h5>
+  <h5>● 재고차이</h5>
+  <table><tr><th>No</th><th>구분</th><th>내용</th></tr>
+   <tr><td class="c">1</td><td class="c">재고가많아질경우</td><td>당월 원가율이 감소 (지금 재고는 다음달께~)</td></tr>
+   <tr><td class="c">2</td><td class="c">재고가감소할경우</td><td>당월 원가율이 증가 (지난달에 재고를 이번달에 사용)</td></tr>
+   <tr><td class="c">3</td><td class="c">문제점</td><td>POS 재고차이와 ERP기준 재고(실제반영)에 차이 발생</td></tr></table>
+  <h5>● KSB 계정 정리 (올린 KSB1 기준 자동 분류)</h5>
+  <table id="map"></table>
+ </div>
+</div>
+
+<div class="view" id="v-rep">
+  <div style="max-width:620px;font-family:'Nanum Gothic',sans-serif">
+    <div style="display:flex;gap:8px;margin-bottom:8px;align-items:center"><button class="rb pri" id="copy">복사</button><span id="copied" style="color:#666"></span></div>
+    <textarea id="rep" spellcheck="false" style="width:100%;min-height:420px;border:1px solid #bbb;padding:12px;font-size:14px;line-height:1.7"></textarea>
+  </div>
+</div>
+</div>
+
+<style>
+.tabs{position:sticky;bottom:0;background:#e6e6e6;border-top:1px solid #c8c8c8;display:flex;gap:1px;padding:0 8px;overflow-x:auto;font-family:"Nanum Gothic",sans-serif}
+.tab{min-height:36px;padding:0 16px;border:0;background:#d9d9d9;color:#333;cursor:pointer;white-space:nowrap;flex:none}
+.tab.g{background:#00b050;color:#fff}
+.tab.bl{background:#0070c0;color:#fff}
+.tab.on{background:#fff;color:var(--green);font-weight:800;box-shadow:inset 0 -3px 0 var(--green)}
+</style>
+<nav class="tabs" id="tabs">
+  <button class="tab on" data-v="main">이촌</button>
+  <button class="tab bl" data-v="ref">③ 참고사항</button>
+  <button class="tab g" data-v="rep">가마감 보고</button>
+</nav>
+
+<script src="xlsx.full.min.js"></script>
+<script src="core.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const st={ksb:null,out:null,bad:''};
+const LS='plbot:v2';
+let S={m:{},tab:'main',cur:''};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const n=v=>{const x=parseFloat(String(v??'').replace(/[,\s%]/g,'').replace(/^\((.*)\)$/,'-$1'));return isFinite(x)?x:null};
+const f=v=>{if(v===null||v===undefined||!isFinite(v))return '';const r=Math.round(v);if(r===0)return '-';const s=Math.abs(r).toLocaleString('ko-KR');return r<0?'('+s+')':s};
+const fm=v=>{if(!isFinite(v))return '';const r=Math.round(v);if(r===0)return '-';return (r<0?'- ':'')+Math.abs(r).toLocaleString('ko-KR')};
+const p=(v,d=1)=>isFinite(v)?v.toFixed(d)+'%':'';
+const pp=v=>{if(!isFinite(v))return '';const s=Math.abs(v).toFixed(1);return v<-0.0001?'('+s+')':s};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mk=()=>$('#mon').value||'기본';
+const M=()=>{const k=mk();return S.m[k]=S.m[k]||{ov:{},py:{},note:{}}};
+const today=new Date();
+$('#mon').value=S.cur||`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
+const shiftM=d=>{const [y,m]=$('#mon').value.split('-').map(Number);const t=new Date(y,m-1+d,1);$('#mon').value=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}`;S.cur=$('#mon').value;save();render()};
+$('#mp').onclick=()=>shiftM(-1);$('#mn').onclick=()=>shiftM(1);
+
+const setTab=v=>{document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));S.tab=v;save()};
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)setTab(b.dataset.v)});
+setTab(['main','ref','rep'].includes(S.tab)?S.tab:'main');
+
+async function load(files){
+  for(const file of files){
+    try{
+      const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
+      const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+      const t=CORE.detect(rows);
+      if(t==='ksb'){st.ksb=CORE.ksb(rows);if(st.ksb.ym){$('#mon').value=st.ksb.ym;S.cur=st.ksb.ym;save()}}
+      else if(t==='out')st.out=CORE.out(rows);else st.bad=file.name;
+    }catch(e){st.bad=file.name}
+  }
+  render();
+}
+$('#fi').onchange=e=>{load([...e.target.files]);e.target.value=''};
+document.body.addEventListener('dragover',e=>{e.preventDefault();$('#up').classList.add('drag')});
+document.body.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('#up').classList.remove('drag')});
+document.body.addEventListener('drop',e=>{e.preventDefault();$('#up').classList.remove('drag');load([...e.dataTransfer.files])});
+$('#clr').onclick=()=>{delete S.m[mk()];save();render()};
+
+const NOTE={
+ real:'월중 : 마감예상원가금액 기입 / 출하마진은 진행비율만큼 기입<br>마감 : 상단에 정리된 원가금액과 출하마진금액 기입',
+ gisa:'급여 + 상여 + KPI + 퇴충 + 휴가비 + 잡급',
+ labor:'급여+상여+포상+ 퇴충+휴가비+잡급+건강보험+복리후생비',
+ mfgsup:'월중 : 전월비율로 기입 / 마감 : 기획에서 제공하는 금액',
+ supply:'기획에서 제공하는 월가기준 본사 소모금액 + 식유통/직사입',
+ dep:'고정값 _ 최근 반영금액 그대로 기입',
+ rent:'수수료매장 주의 : 서울대병원 및 공항 - 전월매출 기준',
+ fee:'KSB금액 + 신용카드 수수료율',
+ '세금과공과':'국민연금 + 기타 주민세 외','보험료':'고용보험 + 보험료-기타','광고선전비':'대부분 홍보물 (사크외) 비용',
+ '물류비':'매출대비 3.140% 반영','제휴카드+HPC':'평균 비용의 금액 기입 (KSB자료에 없음)',
+ int:'고정값 _ 최근 반영금액 그대로 기입'
+};
+const etcNames=()=>{const x=[...CORE.ETC];for(const k of Object.keys(st.ksb?.etc||{}))if(!x.includes(k))x.push(k);for(const k of Object.keys(M().py))if(k.startsWith('e:')&&!x.includes(k.slice(2)))x.push(k.slice(2));return x};
+function rows(){
+  const R=[['b:target','월목표',0,1,''],['b:sales','순매출액',0,1,'sales'],['cogs','매출원가',0,0,'cogs'],
+   ['goods','제상품원가',1,0,'c1'],['b:real','본사,식유통,직사입 실금액',1,1,'c1 gg'],['b:margin','출하마진',1,1,'c1 gg'],['gisa','제조기사',1,1,'c1'],
+   ['store','점포비용',0,0,'store'],['labor','인건비',1,1,'sb'],['mfgsup','제조 지원',1,1,'sb'],['supply','소모품비',1,1,'sb'],['dep','감가상각비',1,1,'sb'],['rent','임차료',1,1,'sb'],['power','전력비',1,1,'sb'],['fee','지급수수료',1,1,'sb'],['etc','기타',1,0,'sb']];
+  for(const s of etcNames())R.push(['e:'+s,s,2,s==='물류비'?0:1,'e2']);
+  R.push(['nonop','점포영업외수지',0,0,'non'],['int1','점포보증금이자',1,1,'n1'],['int2','시설투자비이자',1,1,'n1'],['profit','점포이익',0,0,'pf']);
+  return R;
+}
+const PYROWS=()=>{const R=[['sales','순매출액',0,'c'],['cogs','매출원가',0,'c'],['goods','제상품원가',1,'c'],['real','본사,식유통,직사입 실금액',1,'c'],['margin','출하마진',1,'c'],['gisa','제조기사',1,'c'],['store','점포비용',0,'b'],['labor','인건비',1,'b'],['mfgsup','제조 지원',1,'b'],['supply','소모품비',1,'b'],['dep','감가상각비',1,'b'],['rent','임차료',1,'b'],['power','전력비',1,'b'],['fee','지급수수료',1,'b'],['etc','기타',1,'b']];
+  for(const s of etcNames())R.push(['e:'+s,s,2,'']);R.push(['nonop','점포영업외수지',0,''],['int1','점포보증금이자',1,''],['int2','시설투자비이자',1,''],['profit','점포이익',0,'p']);return R};
+
+let rq=0;const later=()=>{if(rq)return;rq=setTimeout(()=>{rq=0;render()},0)};
+let last=null;
+function compute(){
+  const auto=CORE.auto(st.ksb,st.out),ov=M().ov;
+  const v=(k,d)=>{const o=n(ov[k]);if(o!==null)return o;if(auto[k]!==undefined)return auto[k];return d??0};
+  const {t,b}=CORE.calc(v,etcNames());
+  return {t,b,ov};
+}
+const pyv=()=>{const y=M().py,o={};for(const [k,v] of Object.entries(y))o[k]=n(v);return o};
+const inp=(k,val,ov,pct)=>`<input class="yin ${n(ov[k])!==null?'ov':''}" data-ov="${esc(k)}" inputmode="decimal" value="${esc(pct?(val?val.toFixed(2)+'%':''):(fm(val)==='-'?'':fm(val)))}">`;
+
+function render(){
+  {const [y,m]=mk().split('-');$('#mlab').textContent=`${y}년 ${Number(m)}월`}
+  const {t,b,ov}=compute(),py=pyv(),P=t.prog||NaN,Sl=b.sales||NaN;last={t,b,py};
+  $('#files').innerHTML=`<span class="chip ${st.ksb?'ok':''}">${st.ksb?'KSB1 ✓ '+esc(st.ksb.ym):'KSB1 대기'}</span> <span class="chip ${st.out?'ok':''}">${st.out?'제품매출원가 ✓':'제품매출원가 대기'}</span>`+(st.bad?` <span class="chip">인식 못 함: ${esc(st.bad)}</span>`:'');
+
+  const r=x=>p(x/P*100);
+  const Y=(k,val,pct)=>`<td class="y">${inp(k,val,ov,pct)}</td>`;
+  $('#prog').innerHTML=
+   `<tr><th colspan="2">진행 매출 및 원가실적</th><th class="ic" style="width:86px">이촌</th><th style="width:86px;border-right:0"></th></tr>`+
+   `<tr><td class="g" rowspan="3">진행매출</td><td class="lab">진행실적 (천)</td>${Y('prog',t.prog)}<td></td></tr>`+
+   `<tr><td class="lab">목표</td>${Y('target',t.target)}<td></td></tr>`+
+   `<tr><td class="lab">진행달성율</td><td class="num rb2">${t.target?p(t.prog/t.target*100):''}</td><td></td></tr>`+
+   `<tr><td class="g" rowspan="9">진행원가</td><td class="lab">제상품 원가</td><td class="num">${f(t.goodsTop)}</td><td class="num rb2">${r(t.goodsTop)}</td></tr>`+
+   `<tr><td class="lab" style="text-align:right">본사출하</td>${Y('hq',t.hq)}<td class="num gr">${r(t.hq)}</td></tr>`+
+   `<tr><td class="lab" style="text-align:right">출하마진 <span style="font-size:9px;color:var(--navy)">(-)비율기입</span></td><td class="num" style="background:var(--yel);color:var(--red)">${fm(t.mtop)}</td>${Y('mrate',t.mrate,true)}</tr>`+
+   `<tr><td class="lab" style="text-align:right">식유통</td>${Y('sik',t.sik)}<td class="num gr">${r(t.sik)}</td></tr>`+
+   `<tr><td class="lab" style="text-align:right">직사입</td>${Y('jik',t.jik)}<td class="num gr">${r(t.jik)}</td></tr>`+
+   `<tr><td class="lab" style="text-align:right">주류(와인외)</td>${Y('liq',t.liq)}<td class="num gr">${r(t.liq)}</td></tr>`+
+   `<tr><td class="lab">전월 재고</td>${Y('inv0',t.inv0)}<td class="num gr">${t.inv0&&P?(t.inv0/P).toFixed(8):''}</td></tr>`+
+   `<tr><td class="lab">당월 재고</td>${Y('inv1',t.inv1)}<td style="background:#e7e6e6"></td></tr>`+
+   `<tr><td class="lab">재고차이 (전월대비)</td><td class="num">${f(t.invd)}</td><td class="num gr">${t.invd?p(-t.invd/P*100):''}</td></tr>`;
+
+  const nt=M().note;
+  let h=`<colgroup><col style="width:56px"><col style="width:90px"><col style="width:180px"><col style="width:84px"><col style="width:72px"><col style="width:270px"><col style="width:78px"><col style="width:86px"><col></colgroup>`+
+   `<tr><th class="big" colspan="3" rowspan="2">월 마감 예상</th><th class="ic dl" colspan="2" style="border-bottom:0">이촌</th><th class="dl" rowspan="2" style="font-size:14px">점포 특이사항 기입 (비용이월 등)</th><th class="yoy dl" colspan="2" style="border-bottom:0">전년대비<small>(전년동월실적이 있는 경우)</small></th><th class="sl" rowspan="2" style="font-size:15px">작성 시 참고사항</th></tr>`+
+   `<tr><th class="dl" style="border-top:0">금액</th><th style="border-top:0">점유비(%)</th><th class="dl" style="border-top:0">금액</th><th style="border-top:0">점유비(%p)</th></tr>`;
+  const refSpan={'b:real':2,'int1':2};const skipRef=new Set(['b:margin','int2']);
+  for(const [k,lab,lv,y,rc] of rows()){
+    const key=k.replace(/^b:/,''),val=k.startsWith('e:')?b.etcd[k.slice(2)]:b[key],pv=py[key];
+    const sh=key==='target'||key==='sales'||key==='nonop'?'':(key==='margin'||key==='e:물류비'?p(val/Sl*100,2):p(val/Sl*100));
+    const yoy=pv&&key!=='target'?p((val/pv-1)*100):'';
+    const yop=pv&&py.sales&&key!=='target'&&key!=='sales'?pp(val/Sl*100-pv/py.sales*100):'';
+    const nk=key.startsWith('e:')?key.slice(2):key==='int1'||key==='int2'?'int':key;
+    let lc;
+    if(lv===0)lc=`<td colspan="3" class="lab">${esc(lab)}</td>`;
+    else if(lv===1)lc=`<td class="s1"></td><td colspan="2" class="lab ${rc.includes('gg')?'gg':''}">${esc(lab)}</td>`;
+    else lc=`<td class="s1"></td><td class="s2"></td><td class="lab">${esc(lab)}</td>`;
+    const amt=y?`<td class="y dl">${inp(k,val,ov).replace('class="yin',key==='margin'?'class="yin rd':'class="yin')}</td>`:`<td class="num dl">${key==='margin'?fm(val):f(val)}</td>`;
+    const ref=skipRef.has(k)?'':`<td class="ref sl"${refSpan[k]?` rowspan="${refSpan[k]}"`:''}>${NOTE[nk]||''}</td>`;
+    h+=`<tr class="${rc}">${lc}${amt}<td class="num">${sh}</td><td class="t dl"><input data-note="${esc(k)}" value="${esc(nt[k]||'')}"></td><td class="num dl">${yoy}</td><td class="num ${yop.startsWith('(')?'neg':''}">${yop}</td>${ref}</tr>`;
+  }
+  $('#pl').innerHTML=h;
+
+  $('#bep').innerHTML=`<tr><th style="width:262px">구분</th><th style="width:80px">값</th></tr>`+
+   `<tr><td style="text-align:center;color:#0000ff">점포이익 BEP</td><td class="num it" style="background:#ffc000"></td></tr>`+
+   `<tr><td style="text-align:center;color:#888">점포이익 고정비</td><td class="num it" style="color:#888"></td></tr>`+
+   `<tr><td style="text-align:center;color:#888">변동비</td><td class="num it" style="color:#888"></td></tr>`;
+  const yy=String(mk()).slice(2,4),py2=String((Number(yy)||27)-1).padStart(2,'0');
+  const G=b.gisa+b.mfgsup,pG=(py.gisa||0)+(py.mfgsup||0);
+  $('#gs').innerHTML=`<tr><th style="width:262px">${yy}년</th><th style="width:80px">값</th><th style="width:78px">점유비(%)</th></tr>`+
+   `<tr><td style="text-align:center">매출원가 - 제조기사(점포소속)</td><td class="num it">${f(b.gisa)}</td><td class="num it">${p(b.gisa/Sl*100)}</td></tr>`+
+   `<tr><td style="text-align:center">점포비용 - 제조지원</td><td class="num it">${f(b.mfgsup)}</td><td class="num it">${p(b.mfgsup/Sl*100)}</td></tr>`+
+   `<tr class="cr"><td style="text-align:center">TOTAL</td><td class="num">${f(G)}</td><td class="num">${p(G/Sl*100)}</td></tr>`+
+   `<tr class="cr"><td style="text-align:center">전년대비</td><td class="num">${pG?p((G/pG-1)*100):''}</td><td class="num">${pG&&py.sales?pp(G/Sl*100-pG/py.sales*100):''}</td></tr>`+
+   `<tr class="dk"><th>${py2}년 (전년실적이 있는 경우)</th><th>값</th><th>점유비(%)</th></tr>`+
+   `<tr class="dk"><td style="text-align:center">매출원가 - 제조기사(점포소속)</td><td class="num">${f(py.gisa)}</td><td class="num">${py.sales&&py.gisa?p(py.gisa/py.sales*100):''}</td></tr>`+
+   `<tr class="dk"><td style="text-align:center">점포비용 - 제조지원</td><td class="num">${f(py.mfgsup)}</td><td class="num">${py.sales&&py.mfgsup?p(py.mfgsup/py.sales*100):''}</td></tr>`+
+   `<tr class="dk"><td style="text-align:center">TOTAL</td><td class="num">${pG?f(pG):''}</td><td class="num">${pG&&py.sales?p(pG/py.sales*100):''}</td></tr>`;
+
+  const yv=M().py;
+  $('#py').innerHTML=`<tr><th></th><th style="width:96px">금액</th><th style="width:70px">점유비(%)</th></tr>`+PYROWS().map(([k,lab,lv,rc])=>{const x=n(yv[k]);return `<tr class="${rc}"><td class="${lv===1?'l1':lv===2?'l2':''}">${esc(lab)}</td><td class="in"><input class="yin ${x!==null&&x<0?'neg':''}" data-py="${esc(k)}" inputmode="decimal" value="${esc(x===null?(yv[k]??''):(x<0?'('+Math.abs(Math.round(x)).toLocaleString('ko-KR')+')':Math.round(x).toLocaleString('ko-KR')))}"></td><td class="num">${k!=='sales'&&py.sales&&x!==null?p(x/py.sales*100):''}</td></tr>`}).join('');
+
+  const LN={gisa:'매출원가-제조기사',jik:'진행원가-직사입',hqk:'본사출하(제품매출원가 파일 없을 때)',loss:'양식에 없음 (폐기·실사)',labor:'점포비용-인건비',supply:'점포비용-소모품비',dep:'점포비용-감가상각비',rent:'점포비용-임차료',power:'점포비용-전력비',fee:'점포비용-지급수수료',etc:'점포비용-기타'};
+  if(st.ksb){
+    const groups={};for(const a of st.ksb.acc){const g=LN[a.line]+(a.sub?'-'+a.sub:'');(groups[g]=groups[g]||[]).push(a)}
+    let mh='<tr><th>손익계정</th><th>KSB 계정</th><th>금액</th></tr>';
+    for(const [g,arr] of Object.entries(groups).sort()){arr.forEach((a,i)=>{mh+=`<tr>${i===0?`<td class="acc" rowspan="${arr.length}">${esc(g)}<br><b>${f(arr.reduce((s,x)=>s+x.amt,0)/1000)}</b></td>`:''}<td>${esc(a.name)}</td><td class="num">${f(a.amt/1000)}</td></tr>`})}
+    $('#map').innerHTML=mh;
+  }else $('#map').innerHTML='<tr><td style="color:#888">KSB1 파일을 올리면 계정별로 정리돼요</td></tr>';
+
+  const mon=Number(String(mk()).slice(5))||'N';
+  const pyG=py.goods&&py.sales?py.goods/py.sales*100:NaN;
+  const sg=x=>(x>=0?'+':'')+f(x);
+  $('#rep').value=
+`[PC이촌점] ${mon}월 가마감 보고
+
+1. 목표 : ${f(b.target)}
+2. 실적 : ${f(b.sales)}
+3. 달성율 : ${b.target?p(b.sales/b.target*100):''} (※전년비 ${py.sales?p(b.sales/py.sales*100):''})
+4. 원가율 : ${p(b.goods/Sl*100)}${isFinite(pyG)?` (전년대비 ${(b.goods/Sl*100-pyG>=0?'+':'')+(b.goods/Sl*100-pyG).toFixed(1)}%p)`:''}
+ ⓐ본사출하 ${r(t.hq)}
+ ⓑ식유통 ${r(t.sik)}
+ ⓒ직사입 ${r(t.jik)}
+ ⓓ주류 ${r(t.liq)}
+ ⓔ출하마진 ${r(t.mtop)}
+ ⓕ재고차이 ${t.invd?r(-t.invd):''}
+ ※당월 마감재고금액 : ${t.inv1?f(t.inv1):''}
+5. LOSS율 :
+★점포이익 : ${f(b.profit)} (${p(b.profit/Sl*100)})${py.profit!=null?` / 전년대비 ${sg(b.profit-py.profit)}`:''}
+
+이상입니다. (단위 천원)`;
+}
+
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.dataset.ov!==undefined){const k=el.dataset.ov;if(String(el.value).trim()==='')delete M().ov[k];else M().ov[k]=el.value;save();later()}
+  else if(el.dataset.note!==undefined){M().note[el.dataset.note]=el.value;save()}
+  else if(el.dataset.py!==undefined){M().py[el.dataset.py]=el.value;save();later()}
+});
+document.addEventListener('paste',e=>{
+  const el=e.target;if(el.dataset.py===undefined)return;
+  const txt=(e.clipboardData||window.clipboardData).getData('text');const lines=txt.replace(/\r/g,'').split('\n');if(lines[lines.length-1]==='')lines.pop();
+  if(lines.length<2)return;e.preventDefault();
+  const keys=PYROWS().map(r=>r[0]);let i=keys.indexOf(el.dataset.py);
+  for(const l of lines){if(i>=keys.length)break;const c=l.split('\t');const val=c.find(x=>n(x)!==null)??'';M().py[keys[i]]=String(val).trim();i++}
+  save();render();flash(`${lines.length}줄 붙여넣었어요.`);
+});
+
+function outRows(){
+  const {b,py}=last,Sl=b.sales,r=x=>Math.round(x||0);
+  const o=[['구분','금액','점유비(%)','점포 특이사항','전년대비(%)','점유비(%p)']];
+  for(const [k,lab,lv] of rows()){const key=k.replace(/^b:/,''),val=k.startsWith('e:')?b.etcd[k.slice(2)]:b[key],pv=py[key];
+    o.push([(lv===2?'    ':lv===1?'  ':'')+lab,r(val),key==='sales'||key==='target'?'':Math.round(val/Sl*1000)/10,M().note[k]||'',pv&&key!=='target'?Math.round((val/pv-1)*1000)/10:'',pv&&py.sales&&key!=='sales'&&key!=='target'?Math.round((val/Sl-pv/py.sales)*1000)/10:''])}
+  return o;
+}
+const WARN=$('#warn').textContent;
+const flash=m=>{const w=$('#warn');w.textContent='✓ '+m;clearTimeout(flash.t);flash.t=setTimeout(()=>w.textContent=WARN,4000)};
+$('#tsv').onclick=async()=>{const t=outRows().map(r=>r.join('\t')).join('\n');try{await navigator.clipboard.writeText(t);flash('표를 복사했어요. 엑셀에 붙여넣으세요.')}catch(e){flash('복사가 막혔어요. 엑셀 다운로드를 써주세요.')}};
+$('#dl').onclick=async()=>{
+  const wb=XLSX.utils.book_new(),{t}=last;
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(outRows()),'월마감 예상');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['진행 매출 및 원가실적','이촌'],['진행실적',t.prog],['목표',t.target],['제상품 원가',Math.round(t.goodsTop)],['본사출하',Math.round(t.hq)],['출하마진',Math.round(t.mtop)],['출하마진율(%)',t.mrate],['식유통',t.sik],['직사입',Math.round(t.jik)],['주류(와인외)',t.liq],['전월 재고',t.inv0],['당월 재고',t.inv1],['재고차이',t.invd]]),'진행');
+  if(st.ksb)XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['KSB 계정','항목','금액(천원)']].concat(st.ksb.acc.map(a=>[a.name,a.line+(a.sub?' · '+a.sub:''),Math.round(a.amt/1000)]))),'KSB 계정정리');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet($('#rep').value.split('\n').map(l=>[l])),'가마감 보고');
+  const name=`이촌 손익 ${mk().replace('-','')}.xlsx`;
+  try{
+    if(window.claude){const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:name,data:new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})])});flash('엑셀을 저장했어요.');return}}
+    XLSX.writeFile(wb,name);flash('엑셀을 저장했어요.');
+  }catch(e){flash('다운로드가 안 됐어요.')}
+};
+$('#copy').onclick=async()=>{const t=$('#rep');try{await navigator.clipboard.writeText(t.value);$('#copied').textContent='복사했어요.'}catch(e){t.select();$('#copied').textContent='선택해 두었어요. 길게 눌러 복사하세요.'}};
+
+render();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
