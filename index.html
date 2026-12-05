@@ -131,47 +131,48 @@ button.chip:active{filter:brightness(1.3)}
 </head>
 <body>
 <!--boot--><div id="bootx" aria-hidden="true"><style>
-html #bootx{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:radial-gradient(900px 600px at 50% 30%,#121820,#06080b 70%);color:#ece6d8;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;transition:opacity .45s ease,visibility .45s;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html #bootx{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#07090c;color:#ece6d8;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;transition:opacity .5s ease,visibility .5s;cursor:pointer;-webkit-tap-highlight-color:transparent;overflow:hidden}
+html #bootx::before{content:"";position:absolute;inset:-40px;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:64px 26px;mask:radial-gradient(closest-side at 50% 45%,#000,transparent);-webkit-mask:radial-gradient(closest-side at 50% 45%,#000,transparent);animation:pgr 14s linear infinite}
+@keyframes pgr{to{transform:translateY(26px)}}
 html #bootx.out{opacity:0;visibility:hidden}
-html #bootx .bx{width:min(420px,calc(100vw - 32px));padding:20px 20px 16px;border-radius:20px;background:linear-gradient(160deg,#12161d,#0b0d10);border:1px solid #262d38;box-shadow:0 30px 80px -30px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.05);transform:translateY(8px) scale(.98);opacity:0;animation:bxin .5s cubic-bezier(.2,.8,.2,1) forwards!important}
-html #bootx.out .bx{transform:scale(1.03);transition:transform .45s ease}
-@keyframes bxin{to{transform:none;opacity:1}}
-html #bootx .bh{display:flex;align-items:center;gap:14px}
-html #bootx .orb{width:74px;height:74px;flex:none}
-html #bootx .orb svg{width:100%;height:100%;overflow:visible}
-html #bootx .r1{transform-origin:40px 40px;animation:bxs 1.1s linear infinite!important}
-html #bootx .r2{transform-origin:40px 40px;animation:bxs 1.6s linear infinite reverse!important}
-html #bootx .r3{transform-origin:40px 40px;animation:bxs 3s linear infinite!important}
-html #bootx .core{transform-origin:40px 40px;animation:bxp 1.2s ease-in-out infinite!important}
-html #bootx.ok .core{fill:#4ade80;animation:none!important}
-html #bootx.ok .r1,#bootx.ok .r2,#bootx.ok .r3{animation-play-state:paused}
-@keyframes bxs{to{transform:rotate(360deg)}}
-@keyframes bxp{50%{transform:scale(1.35);opacity:.75}}
-html #bootx .bk{font:700 11px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.28em;color:#c8ff2e}
-html #bootx .bt{font-size:21px;font-weight:800;letter-spacing:-.02em;margin:7px 0 4px;color:#fbf7ee}
-html #bootx .bs{font-size:12.5px;opacity:.62;font-variant-numeric:tabular-nums}
-html #bootx ol{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:7px}
-html #bootx li{display:flex;align-items:center;gap:10px;font-size:13.5px;opacity:.38;transition:opacity .2s}
-html #bootx li b{width:18px;height:18px;border-radius:50%;flex:none;border:1.5px solid currentColor;opacity:.5;position:relative}
-html #bootx li small{margin-left:auto;font-size:11px;opacity:.6}
-html #bootx li.run{opacity:1}
-html #bootx li.run b{border-color:#2fd2ff;border-right-color:transparent;opacity:1;animation:bxs .7s linear infinite!important}
-html #bootx li.ok{opacity:.92}
-html #bootx li.ok b{background:#3b7d4f;border-color:#3b7d4f;opacity:1}
-html #bootx li.ok b::after{content:"";position:absolute;left:5.5px;top:2.5px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
-html #bootx .bar{height:3px;border-radius:3px;background:rgba(255,255,255,.07);margin:14px 0 10px;overflow:hidden}
-html #bootx .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c8ff2e,#2fd2ff);transition:width .25s ease}
-html #bootx .bf{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11px;opacity:.55}
-html #bootx .bf span::before{content:"◆";color:#c8ff2e;margin-right:5px;font-size:9px}
+html #bootx .pw{position:relative;width:min(340px,calc(100vw - 48px));text-align:center;opacity:0;transform:translateY(10px);animation:pin .6s cubic-bezier(.2,.8,.2,1) .05s forwards!important}
+@keyframes pin{to{opacity:1;transform:none}}
+html #bootx.out .pw{transform:scale(1.04);transition:transform .5s ease}
+html #bootx .sh{width:190px;height:150px;margin:0 auto 22px;display:block;filter:drop-shadow(0 18px 40px rgba(198,244,50,.12))}
+html #bootx .cell{transform-box:fill-box;transform-origin:left center;transform:scaleX(0);transition:transform .45s cubic-bezier(.3,.8,.2,1)}
+html #bootx .cell.on{transform:scaleX(1)}
+html #bootx .ln{stroke-dasharray:240;stroke-dashoffset:240;transition:stroke-dashoffset 1.1s cubic-bezier(.4,.1,.2,1)}
+html #bootx .ln.on{stroke-dashoffset:0}
+html #bootx .dot{transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform .35s cubic-bezier(.2,1.6,.4,1)}
+html #bootx .dot.on{transform:scale(1);animation:pdot 1.4s ease-in-out .4s infinite!important}
+@keyframes pdot{50%{transform:scale(1.35)}}
+html #bootx .k{font:800 10.5px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.34em;color:#c6f432;padding-left:.34em}
+html #bootx .t{font-size:34px;font-weight:800;letter-spacing:-.03em;margin:10px 0 4px;color:#fbf9f3}
+html #bootx .s{font-size:13px;opacity:.55}
+html #bootx .pr{margin:26px auto 0;width:100%;text-align:left}
+html #bootx .pl{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;margin-bottom:8px}
+html #bootx .pl span{opacity:.8;min-height:1em}
+html #bootx .pl b{font:700 13px/1 ui-monospace,"SF Mono",Menlo,monospace;color:#ffef3a;font-variant-numeric:tabular-nums}
+html #bootx .tr{position:relative;height:22px;border-radius:5px;background:#12161c;border:1px solid #232a33;overflow:hidden}
+html #bootx .tr i{position:absolute;inset:0 auto 0 0;width:0;background:repeating-linear-gradient(90deg,#ffef3a 0 22px,#f2e030 22px 23px);transition:width .3s ease}
+html #bootx .tr em{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font:600 10px/1 ui-monospace,Menlo,monospace;color:#0b0d10;mix-blend-mode:normal;opacity:.75;font-style:normal}
+html #bootx .ft{display:flex;justify-content:center;gap:14px;margin-top:16px;font-size:10.5px;opacity:.45;letter-spacing:.04em}
 html #bootx .skip{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:11px;opacity:.35;letter-spacing:.05em}
-@media (prefers-reduced-motion:reduce){#bootx *{animation-duration:.01s!important}}
+@media (prefers-reduced-motion:reduce){#bootx *,#bootx::before{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
-<div class="bx"><div class="bh"><div class="orb"><svg viewBox="0 0 80 80"><defs><linearGradient id="bxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c8ff2e"/><stop offset=".5" stop-color="#2fd2ff"/><stop offset="1" stop-color="#b48cff"/></linearGradient></defs>
-<circle cx="40" cy="40" r="34" fill="none" stroke="#ffffff14" stroke-width="3"/><circle class="r1" cx="40" cy="40" r="34" fill="none" stroke="url(#bxg)" stroke-width="3" stroke-linecap="round" stroke-dasharray="60 154"/>
-<circle class="r2" cx="40" cy="40" r="25" fill="none" stroke="#2fd2ff" stroke-width="2" stroke-dasharray="18 139" stroke-linecap="round" opacity=".8"/>
-<circle class="r3" cx="40" cy="40" r="16" fill="none" stroke="#c8ff2e" stroke-width="1.5" stroke-dasharray="4 6" opacity=".7"/><circle class="core" cx="40" cy="40" r="5" fill="#c8ff2e"/></svg></div>
-<div><div class="bk">ICHON PL · PROFIT ENGINE</div><div class="bt">손익봇</div><div class="bs" id="bxs">PC이촌점 월마감 · 주간손익</div></div></div>
-<ol id="bxl"></ol><div class="bar"><i id="bxb"></i></div><div class="bf"><span>Engine · Claude</span><span>Excel · SheetJS</span><span>Crypto · Web Crypto</span></div></div>
+<div class="pw">
+<svg class="sh" viewBox="0 0 190 150" aria-hidden="true">
+ <rect x="6" y="6" width="178" height="138" rx="16" fill="#0e1217" stroke="#ecebe4" stroke-width="4"/>
+ <rect x="6" y="6" width="178" height="26" rx="16" fill="#ecebe4"/><rect x="6" y="20" width="178" height="12" fill="#ecebe4"/>
+ <g fill="#232a33"><rect x="22" y="46" width="70" height="9" rx="3"/><rect x="22" y="66" width="56" height="9" rx="3"/><rect x="22" y="86" width="64" height="9" rx="3"/><rect x="22" y="106" width="48" height="9" rx="3"/></g>
+ <g fill="#ffef3a"><rect class="cell" x="110" y="44" width="58" height="13" rx="3"/><rect class="cell" x="110" y="64" width="44" height="13" rx="3"/><rect class="cell" x="110" y="84" width="52" height="13" rx="3"/><rect class="cell" x="110" y="104" width="36" height="13" rx="3"/></g>
+ <polyline class="ln" points="20,132 62,110 92,120 150,70" fill="none" stroke="#c6f432" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+ <circle class="dot" cx="150" cy="70" r="9" fill="#c6f432"/>
+</svg>
+<div class="k">ICHON PL · PROFIT ENGINE</div><div class="t">손익봇</div><div class="s">PC이촌점 월마감 · 주간손익</div>
+<div class="pr"><div class="pl"><span id="bxs">시트 여는 중</span><b id="bxp">0%</b></div><div class="tr"><i id="bxb"></i></div></div>
+<div class="ft"><span>Claude</span><span>·</span><span>SheetJS</span><span>·</span><span>Web Crypto</span></div>
+</div>
 <div class="skip">화면을 누르면 건너뛰기</div>
 <script id="bootjs">(function(){var B=document.getElementById('bootx');if(!B)return;
 try{if(sessionStorage.getItem('boot-plbot')){B.remove();return}sessionStorage.setItem('boot-plbot','1')}catch(e){}
@@ -204,15 +205,14 @@ function unlock(){try{ctx()}catch(e){}}
 ['pointerdown','touchstart','keydown'].forEach(function(e){addEventListener(e,unlock,{once:true,passive:true})});
 var wt=null;function ready(cb,hint){var x=mk();if(!x){cb();return}try{x.resume()}catch(e){}setTimeout(function(){if(x.state==='running'){cb();return}try{hint()}catch(e){}var fin=false;function f(){if(fin)return;fin=true;wt=null;cb()}wt=function(){x.resume().then(f,f)};setTimeout(f,2200)},90)}
 return{ready:ready,waiting:function(){return!!wt},release:function(){if(wt)wt()},start:function(){try{P.start()}catch(e){}},step:function(k){try{P.step(k)}catch(e){}},done:function(){played=1;try{P.done()}catch(e){}},tap:function(){if(played)return;played=1;go(P.done)}}})((document.documentElement.getAttribute('data-theme')||'tech'),'ib_sound');
-var S=["보안 모듈 로드 · AES-256", "이촌봇 손익 데이터 연결", "엑셀 엔진 준비 · SheetJS", "월마감 예상 · 전년비 계산", "손익 시트 렌더링"],L=document.getElementById('bxl'),bar=document.getElementById('bxb'),sub=document.getElementById('bxs'),t0=performance.now(),k=0,done=false;
-L.innerHTML=S.map(function(s){return '<li><b></b><span>'+s+'</span><small></small></li>'}).join('');var li=L.children;
-function end(){if(done)return;done=true;B.classList.add('out');setTimeout(function(){B.remove()},500)}
+var S=["보안 모듈 · AES-256","이촌봇 손익 데이터 연결","KSB 계정 분류","월마감 예상 · 전년비 계산","점포이익 정리"],cells=B.querySelectorAll('.cell'),ln=B.querySelector('.ln'),dot=B.querySelector('.dot'),bar=document.getElementById('bxb'),pc=document.getElementById('bxp'),sub=document.getElementById('bxs'),k=0,done=false;
+function end(){if(done)return;done=true;B.classList.add('out');setTimeout(function(){B.remove()},550)}
 B.addEventListener('click',function(){if(SFX.waiting()){SFX.release();return}SFX.tap();end()});
-function tick(){if(done)return;if(k>0){li[k-1].className='ok';li[k-1].lastChild.textContent='완료'}
- bar.style.width=(k/S.length*100)+'%';sub.textContent='시스템 준비 중 · '+((performance.now()-t0)/1000).toFixed(1)+'s';
- if(k<S.length){if(k===0)SFX.start();SFX.step(k);li[k].className='run';li[k].lastChild.textContent='진행 중';k++;setTimeout(tick,230+Math.random()*170)}
- else{SFX.done();B.classList.add('ok');sub.textContent='준비 완료 · '+((performance.now()-t0)/1000).toFixed(1)+'s';setTimeout(end,420)}}
-SFX.ready(function(){var q=B.querySelector('.skip');if(q)q.textContent='화면을 누르면 건너뛰기';setTimeout(tick,260);setTimeout(end,4200)},function(){var q=B.querySelector('.skip');if(q)q.textContent='🔊 화면을 터치하면 소리와 함께 시작돼요'})})();</script></div><!--/boot-->
+function tick(){if(done)return;
+ if(k<S.length){if(k===0)SFX.start();SFX.step(k);sub.textContent=S[k];if(cells[k])cells[k].classList.add('on');if(k===S.length-2){ln.classList.add('on')}
+  k++;var p=Math.round(k/S.length*100);bar.style.width=p+'%';pc.textContent=p+'%';setTimeout(tick,260+Math.random()*160)}
+ else{SFX.done();dot.classList.add('on');sub.textContent='준비 완료';setTimeout(end,700)}}
+SFX.ready(function(){var q=B.querySelector('.skip');if(q)q.textContent='화면을 누르면 건너뛰기';setTimeout(tick,300);setTimeout(end,4600)},function(){var q=B.querySelector('.skip');if(q)q.textContent='🔊 화면을 터치하면 소리와 함께 시작돼요'})})();</script></div><!--/boot-->
 
 <header class="top-bar">
   <div class="brand"><img src="icon-192.png" alt=""><div><b>손익봇</b><small>PC이촌점 · 월마감 · 주간손익</small></div></div>
