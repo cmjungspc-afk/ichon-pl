@@ -301,7 +301,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const mk=()=>$('#mon').value||'기본';
 const M=()=>{const k=mk();return S.m[k]=S.m[k]||{ov:{},py:{},note:{}}};
 const today=new Date();
-$('#mon').value=S.cur||`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
+{const pm=new Date(today.getFullYear(),today.getMonth()-1,1);$('#mon').value=S.cur||`${pm.getFullYear()}-${String(pm.getMonth()+1).padStart(2,'0')}`}
 const shiftM=d=>{const [y,m]=$('#mon').value.split('-').map(Number);const t=new Date(y,m-1+d,1);$('#mon').value=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}`;S.cur=$('#mon').value;save();render()};
 $('#mp').onclick=()=>shiftM(-1);$('#mn').onclick=()=>shiftM(1);
 
@@ -385,9 +385,9 @@ async function loadBot(){
     const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
     const gz=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct);
     const j=JSON.parse(await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
-    BOT.pl=j['pl.json'];BOT.prog=j['prog.json'];BOT.ok=true;
+    BOT.pl=j['pl.json'];BOT.prog=j['prog.json'];BOT.ok=true;if(!S.cur&&BOT.prog&&BOT.prog.month)$('#mon').value=BOT.prog.month;
     const ms=BOT.pl.months;WARN=`이촌봇 손익 ${ms[0].replace('-','.')}~${ms[ms.length-1].replace('-','.')} 연결됨 · 노란 칸은 고칠 수 있어요`;w.textContent=WARN;
-  }catch(e){if(window.__BOTFB){BOT.pl=window.__BOTFB.pl;BOT.prog=window.__BOTFB.prog;BOT.ok=true;WARN='이촌봇 저장본(2025.01~2026.11)으로 채웠어요 · 노란 칸은 고칠 수 있어요'}else WARN='이촌봇 데이터를 못 불러왔어요. 엑셀을 올리거나 직접 입력해 주세요.';w.textContent=WARN}
+  }catch(e){if(window.__BOTFB){BOT.pl=window.__BOTFB.pl;BOT.prog=window.__BOTFB.prog;BOT.ok=true;if(!S.cur&&BOT.prog&&BOT.prog.month)$('#mon').value=BOT.prog.month;WARN='이촌봇 저장본(2025.01~2026.11)으로 채웠어요 · 노란 칸은 고칠 수 있어요'}else WARN='이촌봇 데이터를 못 불러왔어요. 엑셀을 올리거나 직접 입력해 주세요.';w.textContent=WARN}
   render();
 }
 let WARN='';
