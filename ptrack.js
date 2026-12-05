@@ -17,6 +17,7 @@
     if(!window.firebase.firestore)await load(base+'firebase-firestore-compat.js');
     var app;try{app=firebase.app('ptrack')}catch(e){app=firebase.initializeApp(CFG,'ptrack')}
     P.db=app.firestore();return P.db})();
+  P.ready.catch(function(){});
   async function start(){
     var db=await P.ready,FV=firebase.firestore.FieldValue,now=new Date(),day=dayKey(now),hh=pad(now.getHours());
     /* 방문: 탭 하나당 한 번 */

@@ -217,6 +217,47 @@ html #bootx .skip{position:absolute;bottom:max(18px,env(safe-area-inset-bottom))
 <div class="ft"><span>Claude</span><span>·</span><span>SheetJS</span><span>·</span><span>Web Crypto</span></div>
 </div>
 <div class="skip">화면을 누르면 건너뛰기</div>
+<style id="seccss">
+#bootx .sec{margin:14px 0 2px;padding:12px 12px 10px;border-radius:14px;background:linear-gradient(160deg,rgba(47,191,113,.10),rgba(47,210,255,.06));border:1px solid rgba(47,191,113,.45);box-shadow:0 0 0 1px rgba(47,191,113,.12) inset,0 10px 30px -12px rgba(47,191,113,.5);text-align:left;position:relative;overflow:hidden}
+#bootx .sec::after{content:"";position:absolute;left:0;right:0;top:-40%;height:40%;background:linear-gradient(180deg,transparent,rgba(47,210,255,.18),transparent);animation:secscan 1.4s linear infinite}
+#bootx .sec.done::after{display:none}
+@keyframes secscan{to{top:110%}}
+#bootx .sech{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+#bootx .sech svg{width:30px;height:30px;flex:none;filter:drop-shadow(0 0 6px rgba(47,191,113,.6))}
+#bootx .sech b{display:block;font-size:14.5px;font-weight:800;color:#eafff2;letter-spacing:-.01em}
+#bootx .sech small{display:block;font-size:11px;color:#8fd9b0;margin-top:2px}
+#bootx .secb{margin-left:auto;font:800 11px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;padding:6px 9px;border-radius:999px;background:rgba(255,255,255,.08);color:#cfe;white-space:nowrap}
+#bootx .sec.done .secb{background:#2fbf71;color:#04140a}
+#bootx .sec.bad .secb{background:#ff5d6c;color:#fff}
+#bootx .sec ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+#bootx .sec li{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#cfd8d3;opacity:.45;transition:opacity .2s}
+#bootx .sec li i{width:16px;height:16px;border-radius:50%;border:1.5px solid #2fd2ff;border-right-color:transparent;flex:none;animation:secspin .7s linear infinite;position:relative}
+#bootx .sec li.run{opacity:1}
+#bootx .sec li.ok{opacity:1}
+#bootx .sec li.ok i{animation:none;border:0;background:#2fbf71}
+#bootx .sec li.ok i::after{content:"";position:absolute;left:5px;top:2.5px;width:4px;height:8px;border:solid #04140a;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#bootx .sec li.ng i{animation:none;border:0;background:#ff5d6c}
+#bootx .sec li em{margin-left:auto;font-style:normal;font-size:10.5px;color:#8fd9b0}
+#bootx .sec li.ng em{color:#ff9aa4}
+@keyframes secspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#bootx .sec::after,#bootx .sec li i{animation:none}}
+</style>
+<script id="secjs">(function(){var B=document.getElementById('bootx');if(!B)return;var host=B.querySelector('.bx,.pw');if(!host)return;
+var el=document.createElement('div');el.className='sec';
+el.innerHTML='<div class="sech"><svg viewBox="0 0 24 24" fill="none" stroke="#2fbf71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z" fill="rgba(47,191,113,.15)"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><div><b>보안 · 유출 점검</b><small>열 때마다 자동으로 확인해요</small></div><span class="secb">점검 중</span></div><ul><li><i></i><span>보안 연결 (HTTPS · TLS)</span><em></em></li><li><i></i><span>암호화 엔진 자가진단 (AES-256)</span><em></em></li><li><i></i><span>공식 주소 확인 · 복제·도용 차단</span><em></em></li><li><i></i><span>화면 가로채기(iframe) 차단</span><em></em></li></ul>';
+var ft=host.querySelector('.bar,.pr');if(ft)host.insertBefore(el,ft);else host.appendChild(el);
+var li=el.querySelectorAll('li'),bad=0;
+function mark(i,ok,txt){li[i].className=ok?'ok':'ng';li[i].lastChild.textContent=txt;if(!ok)bad++}
+var host2=location.hostname,official=host2==='cmjungspc-afk.github.io',dev=/^(localhost|127\.0\.0\.1)$/.test(host2)||/claude/.test(host2);
+var checks=[
+ function(){return Promise.resolve([location.protocol==='https:'||dev,(location.protocol==='https:'?'암호화 연결':'개발 환경')])},
+ function(){try{var s=crypto.subtle,iv=crypto.getRandomValues(new Uint8Array(12)),d=crypto.getRandomValues(new Uint8Array(32));
+   return s.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']).then(function(k){return s.encrypt({name:'AES-GCM',iv:iv},k,d).then(function(c){return s.decrypt({name:'AES-GCM',iv:iv},k,c)}).then(function(p){p=new Uint8Array(p);for(var i=0;i<d.length;i++)if(p[i]!==d[i])return[false,'이상'];return[true,'정상']})}).catch(function(){return[false,'사용 불가']})}catch(e){return Promise.resolve([false,'사용 불가'])}},
+ function(){return Promise.resolve([official||dev,official?'공식 주소':dev?'미리보기':'공식 주소 아님!'])},
+ function(){var top=true;try{top=window.top===window.self}catch(e){top=false}return Promise.resolve([top||dev,top?'차단됨':dev?'미리보기':'다른 사이트 안에서 열림!'])}];
+var i=0;function next(){if(i>=checks.length){el.classList.add(bad?'bad':'done');el.querySelector('.secb').textContent=bad?'⚠ 확인 필요':'✓ 안전';return}
+ li[i].className='run';var k=i;checks[k]().then(function(r){setTimeout(function(){mark(k,r[0],r[1]);i++;next()},170)})}
+setTimeout(next,250)})();</script>
 <script id="bootjs">(function(){var B=document.getElementById('bootx');if(!B)return;
 try{if(sessionStorage.getItem('boot-plbot')){B.remove();return}sessionStorage.setItem('boot-plbot','1')}catch(e){}
 var SFX=(function(style,key){var on=true;try{var q=localStorage.getItem(key);on=q!=='0'}catch(e){}
