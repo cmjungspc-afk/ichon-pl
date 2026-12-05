@@ -362,6 +362,26 @@ SFX.ready(function(){var q=B.querySelector('.skip');if(q)q.textContent='화면�
  </div>
 </div>
 
+<style>
+.raw h3{margin:0 0 4px;font:700 17px/1.3 "Pretendard Variable",Pretendard,sans-serif}
+.raw .sub{font:12.5px/1.4 "Pretendard Variable",Pretendard,sans-serif;color:#666;margin-bottom:10px}
+.raw .bar2{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.raw input.q{height:34px;border:1px solid #bbb;border-radius:8px;padding:0 10px;font:14px "Pretendard Variable",Pretendard,sans-serif;width:240px}
+.raw .seg button{height:34px;border:1px solid #bbb;background:#fff;padding:0 12px;font:600 13px "Pretendard Variable",Pretendard,sans-serif;cursor:pointer}
+.raw .seg button:first-child{border-radius:8px 0 0 8px}.raw .seg button:last-child{border-radius:0 8px 8px 0;border-left:0}
+.raw .seg button.on{background:#217346;color:#fff;border-color:#217346}
+.raw table{border-collapse:collapse;min-width:760px}
+.raw th,.raw td{border:1px solid #d4d4d4;padding:3px 8px;height:24px;white-space:nowrap}
+.raw th{background:#e9efd9;font-weight:700;position:sticky;top:0}
+.raw tr.gr td{background:#dce6f1;font-weight:700;cursor:pointer}
+.raw tr.gr td:first-child::before{content:"▸ ";color:#0070c0}
+.raw tr.gr.op td:first-child::before{content:"▾ "}
+.raw tr.tot td{background:#fcd5b4;font-weight:700}
+.raw .empty{padding:40px 10px;text-align:center;color:#888;font:14px "Pretendard Variable",Pretendard,sans-serif}
+.raw .up2{margin-top:10px;height:38px;padding:0 16px;border:0;border-radius:999px;background:#217346;color:#fff;font:700 14px "Pretendard Variable",Pretendard,sans-serif;cursor:pointer}
+</style>
+<div class="view raw" id="v-ksb"><div id="ksbv"></div></div>
+<div class="view raw" id="v-out"><div id="outv"></div></div>
 <div class="view" id="v-rep">
   <div style="max-width:620px;font-family:'Nanum Gothic',sans-serif">
     <div style="display:flex;gap:8px;margin-bottom:8px;align-items:center"><button class="rb pri" id="copy">복사</button><span id="copied" style="color:#666"></span></div>
@@ -373,12 +393,14 @@ SFX.ready(function(){var q=B.querySelector('.skip');if(q)q.textContent='화면�
 
 <style>
 .tabs{display:flex;gap:4px;margin:8px 10px calc(8px + env(safe-area-inset-bottom));padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px;overflow-x:auto;scrollbar-width:none}
-.tab{flex:1;min-height:38px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--mute);cursor:pointer;white-space:nowrap;font-weight:700;font-size:13.5px}
+.tab{flex:1 0 auto;min-height:38px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--mute);cursor:pointer;white-space:nowrap;font-weight:700;font-size:13.5px}
 .tab.on{background:#fff;color:#0b0d10}
 .tab i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:1px}
 </style>
 <nav class="tabs" id="tabs">
   <button class="tab on" data-v="main"><i style="background:#ffff00"></i>이촌 손익</button>
+  <button class="tab" data-v="ksb"><i style="background:#c6f432"></i>KSB1</button>
+  <button class="tab" data-v="out"><i style="background:#f79646"></i>제품매출원가</button>
   <button class="tab" data-v="ref"><i style="background:#0070c0"></i>참고사항</button>
   <button class="tab" data-v="rep"><i style="background:#00b050"></i>가마감 보고</button>
 </nav>
@@ -403,21 +425,31 @@ const mk=()=>$('#mon').value||'기본';
 const M=()=>{const k=mk();return S.m[k]=S.m[k]||{ov:{},py:{},note:{}}};
 const today=new Date();
 {const pm=new Date(today.getFullYear(),today.getMonth()-1,1);$('#mon').value=S.cur||`${pm.getFullYear()}-${String(pm.getMonth()+1).padStart(2,'0')}`}
-const shiftM=d=>{const [y,m]=$('#mon').value.split('-').map(Number);const t=new Date(y,m-1+d,1);$('#mon').value=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}`;S.cur=$('#mon').value;save();render()};
+const shiftM=d=>{setTimeout(()=>{restoreFiles();render()},0);const [y,m]=$('#mon').value.split('-').map(Number);const t=new Date(y,m-1+d,1);$('#mon').value=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}`;S.cur=$('#mon').value;save();render()};
 $('#mp').onclick=()=>shiftM(-1);$('#mn').onclick=()=>shiftM(1);
 
 const setTab=v=>{document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));S.tab=v;save()};
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)setTab(b.dataset.v)});
-setTab(['main','ref','rep'].includes(S.tab)?S.tab:'main');
+setTab(['main','ksb','out','ref','rep'].includes(S.tab)?S.tab:'main');
 
+/* 올린 엑셀은 이 기기에 월별로 보관 */
+let FS={};try{FS=JSON.parse(localStorage.getItem('plbot:files')||'{}')}catch(e){}
+const F=()=>FS;const persistF=()=>{try{localStorage.setItem('plbot:files',JSON.stringify(FS))}catch(e){flash('저장 공간이 부족해 올린 파일은 이번에만 보여요')}};
+function restoreFiles(){const f=FS[mk()]||{};st.ksbRaw=f.ksb||null;st.ksbName=f.ksbName||'';st.ksb=f.ksb?CORE.ksb(f.ksb):null;st.outRaw=f.out||null;st.outName=f.outName||'';st.out=f.out?CORE.out(f.out):null}
 async function load(files){
   for(const file of files){
     try{
-      const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
+      const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
       const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
       const t=CORE.detect(rows);
-      if(t==='ksb'){st.ksb=CORE.ksb(rows);if(st.ksb.ym){$('#mon').value=st.ksb.ym;S.cur=st.ksb.ym;save()}}
-      else if(t==='out')st.out=CORE.out(rows);else st.bad=file.name;
+      if(t==='ksb'){const K=['코스트 센터','CO 오브젝트이름','원가요소','원가요소이름','상계계정이름','리포트 통화 총계','회계연도','기간','전기일'];
+        const raw=rows.map(r=>{const o={};K.forEach(k=>{let v=r[k];if(v instanceof Date)v=`${v.getFullYear()}-${String(v.getMonth()+1).padStart(2,'0')}-${String(v.getDate()).padStart(2,'0')}`;o[k]=v});return o});
+        st.ksb=CORE.ksb(raw);st.ksbRaw=raw;st.ksbName=file.name;if(st.ksb.ym){$('#mon').value=st.ksb.ym;S.cur=st.ksb.ym}
+        F()[mk()]=Object.assign(F()[mk()]||{},{ksb:raw,ksbName:file.name});persistF()}
+      else if(t==='out'){const K=['자재유형','자재그룹1 내역','자재그룹2 내역','자재그룹3 내역','자재','자재 내역','판매수량','기본 단위','출하매출액','매출원가(표준)'];
+        const raw=rows.filter(r=>r['자재']!==''&&r['자재']!=null).map(r=>{const o={};K.forEach(k=>o[k]=r[k]);return o});
+        st.out=CORE.out(raw);st.outRaw=raw;st.outName=file.name;F()[mk()]=Object.assign(F()[mk()]||{},{out:raw,outName:file.name});persistF()}
+      else st.bad=file.name;
     }catch(e){st.bad=file.name}
   }
   render();
@@ -426,7 +458,7 @@ $('#fi').onchange=e=>{load([...e.target.files]);e.target.value=''};
 document.body.addEventListener('dragover',e=>{e.preventDefault();$('#up').classList.add('drag')});
 document.body.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('#up').classList.remove('drag')});
 document.body.addEventListener('drop',e=>{e.preventDefault();$('#up').classList.remove('drag');load([...e.dataTransfer.files])});
-$('#clr').onclick=()=>{delete S.m[mk()];save();render()};
+$('#clr').onclick=()=>{delete S.m[mk()];delete FS[mk()];persistF();restoreFiles();save();render()};
 
 const NOTE={
  real:'월중 : 마감예상원가금액 기입 / 출하마진은 진행비율만큼 기입<br>마감 : 상단에 정리된 원가금액과 출하마진금액 기입',
@@ -492,6 +524,52 @@ async function loadBot(){
   render();
 }
 let WARN='';
+
+/* ---------- 올린 엑셀 보기 ---------- */
+const RV={kq:'',kmode:'acc',kopen:{},oq:'',omode:'grp',oopen:{}};
+const won=v=>{const r=Math.round(+v||0);return r<0?'('+Math.abs(r).toLocaleString('ko-KR')+')':r.toLocaleString('ko-KR')};
+const LNK={gisa:'매출원가-제조기사',jik:'직사입',hqk:'본사출하(KSB)',loss:'폐기·실사',labor:'인건비',supply:'소모품비',dep:'감가상각비',rent:'임차료',power:'전력비',fee:'지급수수료',etc:'기타'};
+function emptyBox(name){return `<div class="empty">${name} 파일이 아직 없어요.<br>${esc(String(mk()).replace('-','년 '))}월 파일을 올리면 여기서 볼 수 있어요.<br><button class="up2" data-act="up">＋ ${name} 올리기</button></div>`}
+function renderRaw(){
+  /* KSB1 */
+  const kv=$('#ksbv');
+  if(!st.ksbRaw){kv.innerHTML='<h3>KSB1</h3>'+emptyBox('KSB1')}
+  else{const q=RV.kq.trim();const rows=st.ksbRaw.filter(r=>!q||JSON.stringify(r).includes(q));
+    let h=`<h3>KSB1 · ${esc(st.ksb.ym||'')}</h3><div class="sub">${esc(st.ksbName)} · ${st.ksbRaw.length}줄 · 금액 단위 원</div>
+    <div class="bar2"><input class="q" id="kq" placeholder="검색 (계정·거래처)" value="${esc(RV.kq)}"><span class="seg"><button data-km="acc" class="${RV.kmode==='acc'?'on':''}">계정별</button><button data-km="all" class="${RV.kmode==='all'?'on':''}">전체 줄</button></span></div>`;
+    if(RV.kmode==='acc'){const g={};for(const r of rows){const gisa=String(r['코스트 센터'])==='820272'||/기사/.test(String(r['CO 오브젝트이름']||''));const nm=(gisa?'[기사] ':'')+r['원가요소이름'];(g[nm]=g[nm]||{rows:[],sum:0,gisa,name:r['원가요소이름'],code:r['원가요소']}).rows.push(r);g[nm].sum+=+r['리포트 통화 총계']||0}
+      const tot=Object.values(g).reduce((a,x)=>a+x.sum,0);
+      h+=`<table><tr><th>원가요소</th><th>KSB 계정</th><th>손익 항목</th><th>건수</th><th>금액(원)</th></tr>`;
+      for(const [nm,x] of Object.entries(g).sort((a,b)=>b[1].sum-a[1].sum)){const [ln,sub]=CORE.classify(x.name,x.gisa);const op=RV.kopen[nm];
+        h+=`<tr class="gr ${op?'op':''}" data-kg="${esc(nm)}"><td>${esc(x.code)}</td><td>${esc(nm)}</td><td>${esc(LNK[ln]+(sub?' · '+sub:''))}</td><td class="num">${x.rows.length}</td><td class="num">${won(x.sum)}</td></tr>`;
+        if(op)for(const r of x.rows)h+=`<tr><td></td><td style="color:#555">${esc(r['상계계정이름']||'')}</td><td style="color:#888">${esc(r['전기일']||'')}</td><td></td><td class="num">${won(r['리포트 통화 총계'])}</td></tr>`}
+      h+=`<tr class="tot"><td colspan="4">합계</td><td class="num">${won(tot)}</td></tr></table>`}
+    else{h+=`<table><tr><th>전기일</th><th>코스트센터</th><th>원가요소</th><th>원가요소이름</th><th>상계계정이름</th><th>금액(원)</th></tr>`+rows.slice(0,2000).map(r=>`<tr><td>${esc(r['전기일']||'')}</td><td>${esc(r['CO 오브젝트이름']||'')}</td><td>${esc(r['원가요소'])}</td><td>${esc(r['원가요소이름'])}</td><td>${esc(r['상계계정이름']||'')}</td><td class="num">${won(r['리포트 통화 총계'])}</td></tr>`).join('')+'</table>'}
+    kv.innerHTML=h}
+  /* 제품매출원가 */
+  const ov2=$('#outv');
+  if(!st.outRaw){ov2.innerHTML='<h3>제품매출원가</h3>'+emptyBox('제품매출원가')}
+  else{const q=RV.oq.trim();const rows=st.outRaw.filter(r=>!q||JSON.stringify(r).includes(q));
+    const S1=rows.reduce((a,r)=>a+(+r['출하매출액']||0),0),S2=rows.reduce((a,r)=>a+(+r['매출원가(표준)']||0),0);
+    let h=`<h3>제품매출원가</h3><div class="sub">${esc(st.outName)} · ${st.outRaw.length}개 품목 · 금액 단위 원 · 출하마진 = 매출원가(표준) − 출하매출액</div>
+    <div class="bar2"><input class="q" id="oq" placeholder="검색 (품목·그룹)" value="${esc(RV.oq)}"><span class="seg"><button data-om="grp" class="${RV.omode==='grp'?'on':''}">그룹별</button><button data-om="all" class="${RV.omode==='all'?'on':''}">전체 품목</button></span></div>`;
+    const rate=(a,b)=>a?(b/a*100).toFixed(1)+'%':'';
+    if(RV.omode==='grp'){const g={};for(const r of rows){const k=(r['자재유형']||'')+' · '+(r['자재그룹1 내역']||'');(g[k]=g[k]||{rows:[],s:0,c:0}).rows.push(r);g[k].s+=+r['출하매출액']||0;g[k].c+=+r['매출원가(표준)']||0}
+      h+=`<table><tr><th>자재유형 · 그룹</th><th>품목 수</th><th>출하매출액</th><th>매출원가(표준)</th><th>원가율</th><th>출하마진</th></tr>`;
+      for(const [k,x] of Object.entries(g).sort((a,b)=>b[1].s-a[1].s)){const op=RV.oopen[k];
+        h+=`<tr class="gr ${op?'op':''}" data-og="${esc(k)}"><td>${esc(k)}</td><td class="num">${x.rows.length}</td><td class="num">${won(x.s)}</td><td class="num">${won(x.c)}</td><td class="num">${rate(x.s,x.c)}</td><td class="num">${won(x.c-x.s)}</td></tr>`;
+        if(op)for(const r of x.rows.sort((a,b)=>(+b['출하매출액']||0)-(+a['출하매출액']||0)))h+=`<tr><td style="padding-left:24px">${esc(r['자재 내역'])} <span style="color:#999">${esc(r['자재'])}</span></td><td class="num">${esc(r['판매수량'])} ${esc(r['기본 단위']||'')}</td><td class="num">${won(r['출하매출액'])}</td><td class="num">${won(r['매출원가(표준)'])}</td><td class="num">${rate(+r['출하매출액'],+r['매출원가(표준)'])}</td><td class="num">${won((+r['매출원가(표준)']||0)-(+r['출하매출액']||0))}</td></tr>`}
+      h+=`<tr class="tot"><td colspan="2">합계</td><td class="num">${won(S1)}</td><td class="num">${won(S2)}</td><td class="num">${rate(S1,S2)}</td><td class="num">${won(S2-S1)}</td></tr></table>`}
+    else{h+=`<table><tr><th>자재</th><th>자재 내역</th><th>자재그룹1</th><th>판매수량</th><th>출하매출액</th><th>매출원가(표준)</th><th>원가율</th></tr>`+rows.slice().sort((a,b)=>(+b['출하매출액']||0)-(+a['출하매출액']||0)).map(r=>`<tr><td>${esc(r['자재'])}</td><td>${esc(r['자재 내역'])}</td><td>${esc(r['자재그룹1 내역']||'')}</td><td class="num">${esc(r['판매수량'])}</td><td class="num">${won(r['출하매출액'])}</td><td class="num">${won(r['매출원가(표준)'])}</td><td class="num">${rate(+r['출하매출액'],+r['매출원가(표준)'])}</td></tr>`).join('')+`<tr class="tot"><td colspan="4">합계</td><td class="num">${won(S1)}</td><td class="num">${won(S2)}</td><td class="num">${rate(S1,S2)}</td></tr></table>`}
+    ov2.innerHTML=h}
+}
+document.addEventListener('click',e=>{const t=e.target;
+  const kg=t.closest('[data-kg]');if(kg){RV.kopen[kg.dataset.kg]=!RV.kopen[kg.dataset.kg];renderRaw();return}
+  const og=t.closest('[data-og]');if(og){RV.oopen[og.dataset.og]=!RV.oopen[og.dataset.og];renderRaw();return}
+  const km=t.closest('[data-km]');if(km){RV.kmode=km.dataset.km;renderRaw();return}
+  const om=t.closest('[data-om]');if(om){RV.omode=om.dataset.om;renderRaw();return}
+  const up=t.closest('.raw [data-act="up"]');if(up){$('#up').click()}});
+let qT;document.addEventListener('input',e=>{if(e.target.id==='kq'||e.target.id==='oq'){const id=e.target.id;RV[id]=e.target.value;clearTimeout(qT);qT=setTimeout(()=>{renderRaw();const el=$('#'+id);if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}},250)}});
 
 let rq=0;const later=()=>{if(rq)return;rq=setTimeout(()=>{rq=0;render()},0)};
 let last=null;
@@ -575,6 +653,7 @@ function render(){
     $('#map').innerHTML=mh;
   }else $('#map').innerHTML='<tr><td style="color:#888">KSB1 파일을 올리면 계정별로 정리돼요</td></tr>';
 
+  renderRaw();
   const mon=Number(String(mk()).slice(5))||'N';
   const pyG=py.goods&&py.sales?py.goods/py.sales*100:NaN;
   const sg=x=>(x>=0?'+':'')+f(x);
@@ -672,6 +751,7 @@ $('#files').addEventListener('click',e=>{const b=e.target.closest('[data-act]');
 let dp=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#inst').hidden=false});
 $('#inst').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice.catch(()=>{});dp=null;$('#inst').hidden=true};
 
+restoreFiles();
 render();
 if(S.zoom)setZ(+S.zoom,0,0);else if(innerWidth<900)setZ(Math.min(1,(stage.clientWidth-4)/720),0,0);else fitZ();
 if(matchMedia('(pointer:coarse)').matches&&!S.hinted){const h=document.createElement('div');h.className='hint';h.textContent='두 손가락으로 벌리거나 오므려서 확대·축소';stage.appendChild(h);setTimeout(()=>h.style.opacity=0,2600);setTimeout(()=>h.remove(),3200);S.hinted=1;save()}
