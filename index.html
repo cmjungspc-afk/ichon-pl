@@ -73,9 +73,10 @@ button,input,textarea{font:inherit;color:inherit}
 .zoombox .zf{width:auto;padding:0 10px;font-size:12px;font-weight:700;border-radius:999px}
 .zoombox span{min-width:44px;text-align:center;font-size:12px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
 @media(max-width:520px){.brand small{display:none}.brand b{font-size:18px}.mon b{min-width:84px;font-size:14px}.status{font-size:11.5px}#warn{min-width:0}}
+.pwm[hidden]{display:none!important}
 .pwm{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .pwbox{width:min(320px,88vw);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 18px 16px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);color:var(--tx)}
-.pwbox b{display:block;font-size:17px}.pwbox p{margin:4px 0 14px;font-size:12.5px;color:var(--mute)}
+.pwbox b{display:block;font-size:17px}.pwbox p b{display:inline;font-size:inherit;color:var(--tx)}.pwbox p{margin:4px 0 14px;font-size:12.5px;color:var(--mute)}
 .pwbox input{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:#0b0d10;color:var(--tx);text-align:center;font-size:20px;letter-spacing:6px}
 .pwbox .e{min-height:18px;margin:6px 0 2px;font-size:12px;color:#ff8f8f}
 .pwbox .bb{display:flex;gap:8px;margin-top:6px}.pwbox .bb button{flex:1;height:42px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--tx);font-weight:700;cursor:pointer}
@@ -222,9 +223,15 @@ SFX.ready(function(){var q=B.querySelector('.skip');if(q)q.textContent='화면�
   <label class="rb pri" id="up" for="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>엑셀 올리기<input type="file" id="fi" accept=".xlsx,.xls" multiple hidden></label>
   <button class="rb" id="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>엑셀 다운로드</button>
   <button class="rb" id="tsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>복붙용 복사</button>
-  <button class="rb" id="inst" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7M9 11l3 3 3-3"/></svg>앱 설치</button>
+  <button class="rb" id="inst" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7M9 11l3 3 3-3"/></svg>앱으로 설치하기</button>
   <button class="rb" id="clr">이 달 입력 지우기</button>
 </div>
+<div class="pwm" id="instHelp" hidden><div class="pwbox" style="text-align:left"><b style="text-align:center">앱으로 설치하는 방법</b>
+<p id="instInapp" hidden style="font-size:12.5px;background:#3b3216;color:#f2dc8c;border-radius:10px;padding:8px 10px"><b>⚠️ 카카오톡·네이버 앱 안에서는 설치가 안 돼요.</b><br>화면 오른쪽 아래(또는 위) <b>⋮ 메뉴 → 다른 브라우저로 열기</b>(아이폰은 <b>Safari로 열기</b>)를 누른 뒤, 거기서 다시 [앱으로 설치하기]를 눌러 주세요.</p>
+<p><b style="display:inline;color:var(--tx)">갤럭시(크롬·삼성 인터넷)</b> · 주소창 옆 메뉴(⋮ 또는 ≡) → <b style="display:inline;color:var(--tx)">홈 화면에 추가</b> 또는 <b style="display:inline;color:var(--tx)">앱 설치</b></p>
+<p><b style="display:inline;color:var(--tx)">아이폰(사파리)</b> · 아래쪽 공유 버튼(□↑) → <b style="display:inline;color:var(--tx)">홈 화면에 추가</b></p>
+<p><b style="display:inline;color:var(--tx)">PC(크롬·엣지)</b> · 주소창 오른쪽 설치 아이콘(⊕) → 설치</p>
+<div class="bb"><button type="button" class="ok" id="instClose">닫기</button></div></div></div>
 <div class="stxwrap"><!--stx--><div class="stx" aria-label="사용 기술"><div class="stx-bar"><button type="button" class="stx-tg" aria-expanded="false" onclick="const s=this.closest('.stx'),o=s.classList.toggle('open');this.setAttribute('aria-expanded',o)"><span class="stx-av"><i style="background:#d97757"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg></i><i style="background:#217346"><span style="font:800 11px/1 Arial,Helvetica,sans-serif;color:#fff">X</span></i><i style="background:#fff"><img src="github-mark.svg" alt="" style="display:block;height:15px;width:15px;max-width:none"></i><i style="background:#fff"><img src="pwa-logo.png" alt="" style="display:block;height:8px;width:auto;max-width:none"></i></span><span class="stx-tx"><b>사용된 AI · 기술</b><em>AI 1 · 플랫폼 3 · 데이터 3 · 웹 기술 2</em></span><span class="stx-ch"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button><button type="button" class="stx-cp" onclick="(async b=>{const u=location.href.split('#')[0];let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(e){const t=document.createElement('textarea');t.value=u;t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();try{ok=document.execCommand('copy')}catch(_){}t.remove()}const o=b.dataset.t||(b.dataset.t=b.innerHTML);b.innerHTML=ok?'✓ 복사됨':'복사 실패';setTimeout(()=>b.innerHTML=o,1500)})(this)"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>링크 복사</span></button></div><div class="stx-b"><div class="stx-in"><div class="stx-g"><span class="stx-k">AI</span><div class="stx-r"><span class="stx-i ai"><i style="background:#d97757"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg></i><span><b>Claude<s class="stx-on" title="가동 중"></s></b><em>개발 · KSB 계정 분류 · 손익 설계</em></span></span></div></div><div class="stx-g"><span class="stx-k">플랫폼</span><div class="stx-r"><span class="stx-i"><i style="background:#fff"><img src="github-mark.svg" alt="" style="display:block;height:17px;width:17px;max-width:none"></i><span><b>GitHub Pages</b><em>배포 · 버전 관리</em></span></span><span class="stx-i"><i style="background:#fff"><img src="pwa-logo.png" alt="" style="display:block;height:10px;width:auto;max-width:none"></i><span><b>PWA</b><em>앱 설치</em></span></span><span class="stx-i"><i style="background:#475569"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20v-4h-4"/></svg></i><span><b>Service Worker</b><em>오프라인 캐시 · 빠른 실행</em></span></span></div></div><div class="stx-g"><span class="stx-k">데이터</span><div class="stx-r"><span class="stx-i"><i style="background:#0b0d10"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v4"/><rect x="7" y="9" width="10" height="8" rx="3"/><path d="M10 13h.01M14 13h.01"/></svg></i><span><b>이촌봇 연동</b><em>손익 2025.01~ · 전년실적 자동</em></span></span><span class="stx-i"><i style="background:#217346"><span style="font:800 13px/1 Arial,Helvetica,sans-serif;color:#fff">X</span></i><span><b>SheetJS</b><em>엑셀 읽기 · 다운로드</em></span></span><span class="stx-i"><i style="background:#111"><span style="font:900 italic 14px/1 Arial,Helvetica,sans-serif;color:#fff">M</span></i><span><b>Web Crypto API</b><em>이촌봇 데이터 복호화 · AES-256</em></span></span></div></div><div class="stx-g"><span class="stx-k">웹 기술</span><div class="stx-r"><span class="stx-i"><i style="background:#7c3aed"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5a2 2 0 0 1 4 0v6"/><path d="M12 11V9a2 2 0 0 1 4 0v4"/><path d="M16 12a2 2 0 0 1 4 0v3a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3.5L3.5 15a2 2 0 0 1 3-2.5L8 14"/></svg></i><span><b>Pinch Zoom</b><em>두 손가락 확대 · 축소</em></span></span><span class="stx-i"><i style="background:#64748b"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V6"/><path d="M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></svg></i><span><b>Local Storage</b><em>월별 입력값 · 전년실적 저장</em></span></span></div></div></div></div></div><!--/stx--></div>
 <div class="status"><span id="files"></span><span class="chip lockchip" id="lock">🔒 잠김</span><span id="warn">이촌봇 데이터를 불러오는 중…</span></div>
 
@@ -407,6 +414,7 @@ SFX.ready(function(){var q=B.querySelector('.skip');if(q)q.textContent='화면�
 
 <script src="xlsx.full.min.js"></script>
 <script src="core.js"></script>
+<script src="inapp.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -759,8 +767,16 @@ lockUI();
 $('#files').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='bot'){$('#warn').textContent='이촌봇 데이터를 다시 불러오는 중…';loadBot()}else $('#up').click()});
 
 /* ---------- 앱 설치 ---------- */
-let dp=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#inst').hidden=false});
-$('#inst').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice.catch(()=>{});dp=null;$('#inst').hidden=true};
+(()=>{const b=$('#inst'),hp=$('#instHelp');$('#instClose').onclick=()=>{hp.hidden=true};hp.addEventListener('click',e=>{if(e.target===hp)hp.hidden=true});
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(standalone)return;
+  let dp=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});
+  const setDone=()=>{b.lastChild.textContent='설치됐어요!';b.disabled=true};window.addEventListener('appinstalled',setDone);
+  const ua=navigator.userAgent||'',inapp=/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|; wv\)/i.test(ua);
+  if(inapp)$('#instInapp').hidden=false;
+  b.hidden=false;b.addEventListener('click',async()=>{
+    if(inapp&&window.openInSystemBrowser&&window.openInSystemBrowser())return;
+    if(dp){const p=dp;dp=null;p.prompt();try{const r=await p.userChoice;if(r.outcome==='accepted')setDone()}catch(e){}return}
+    hp.hidden=!hp.hidden})})();
 
 restoreFiles();
 render();
