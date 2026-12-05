@@ -507,8 +507,18 @@ function botCur(){
   }else{const P=plMonth(mk());if(P){o.prog=P.sales;o['b:sales']=P.sales;o['b:real']=P.real;o['b:margin']=P.margin;
     for(const k of ['gisa','labor','mfgsup','supply','dep','rent','power','fee','int1','int2'])o[k]=P[k];
     for(const k of Object.keys(P))if(k.startsWith('e:'))o[k]=P[k];o.__pl=1}}
-  return {o,nt,bep};
+  return {o,nt,bep,prog:!!(pr&&pr.month===mk())};
 }
+async function decEnc(url){const buf=new Uint8Array(await (await fetch(url+'?'+Date.now(),{cache:'no-store'})).arrayBuffer());
+  const salt=buf.slice(0,16),iv=buf.slice(16,28),ct=buf.slice(28);
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode('pc2362'),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const gz=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct);
+  return JSON.parse(await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
+/* 미리 넣어 둔 월별 엑셀 (11월 KSB1·제품매출원가) — 이 기기에 올린 파일이 있으면 그걸 우선 */
+async function loadPreset(){let d=null;try{d=await decEnc('files.enc')}catch(e){d=window.__FILESFB||null}
+  if(!d)return;let ch=false;for(const [m,v] of Object.entries(d)){if(!FS[m]){FS[m]=v;ch=true}}
+  if(ch){persistF();restoreFiles();render()}}
 async function loadBot(){
   const w=$('#warn');
   try{
@@ -575,7 +585,8 @@ let rq=0;const later=()=>{if(rq)return;rq=setTimeout(()=>{rq=0;render()},0)};
 let last=null;
 function compute(){
   const auto=CORE.auto(st.ksb,st.out),ov=M().ov,cur=botCur();
-  const v=(k,d)=>{const o=n(ov[k]);if(o!==null)return o;if(auto[k]!==undefined)return auto[k];if(cur.o[k]!==undefined&&cur.o[k]!==null)return cur.o[k];return d??0};
+  const has=k=>cur.o[k]!==undefined&&cur.o[k]!==null;
+  const v=(k,d)=>{const o=n(ov[k]);if(o!==null)return o;if(cur.prog&&has(k))return cur.o[k];if(auto[k]!==undefined)return auto[k];if(has(k))return cur.o[k];return d??0};
   const {t,b}=CORE.calc(v,etcNames());
   return {t,b,ov,cur};
 }
@@ -755,7 +766,7 @@ restoreFiles();
 render();
 if(S.zoom)setZ(+S.zoom,0,0);else if(innerWidth<900)setZ(Math.min(1,(stage.clientWidth-4)/720),0,0);else fitZ();
 if(matchMedia('(pointer:coarse)').matches&&!S.hinted){const h=document.createElement('div');h.className='hint';h.textContent='두 손가락으로 벌리거나 오므려서 확대·축소';stage.appendChild(h);setTimeout(()=>h.style.opacity=0,2600);setTimeout(()=>h.remove(),3200);S.hinted=1;save()}
-loadBot();
+loadBot();loadPreset();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
