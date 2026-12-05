@@ -649,7 +649,7 @@ stage.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();const r=stag
 document.addEventListener('gesturestart',e=>e.preventDefault());
 $('#zi').onclick=()=>{setZ(Z*1.15);S.zoom=Z;save()};$('#zo').onclick=()=>{setZ(Z/1.15);S.zoom=Z;save()};$('#zfit').onclick=()=>{fitZ();S.zoom=Z;save()};
 /* ---------- 수정 잠금 (비밀번호) ---------- */
-const PWH='7bf49b0f0b8604b1360adde3b662beaa22560a4a18a15f59cb24c5e33ff7c28b';
+const PWH='6fce82dc47170ed88072a8cb1f2063250675ec40b58cb4e3d4308fe776723c72';
 let unl=false;try{unl=sessionStorage.getItem('plbot_unl')==='1'}catch(e){}
 const lockUI=()=>{const c=$('#lock');c.textContent=unl?'🔓 수정 가능':'🔒 잠김';c.classList.toggle('ok',unl)};
 const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -661,10 +661,10 @@ function askPw(then){if(document.getElementById('pwm'))return;const m=document.c
   m.querySelector('.ok').onclick=go;m.querySelector('.cn').onclick=close;i.addEventListener('keydown',e=>{if(e.key==='Enter')go();if(e.key==='Escape')close()});m.addEventListener('click',e=>{if(e.target===m)close()})}
 const guarded=el=>el&&el.matches&&el.matches('[data-ov],[data-py],[data-note]');
 document.addEventListener('focusin',e=>{if(!unl&&guarded(e.target)){const t=e.target;t.blur();askPw(()=>t.focus())}},true);
-['#up','#clr'].forEach(sel=>$(sel).addEventListener('click',e=>{if(!unl){e.preventDefault();e.stopImmediatePropagation();askPw(()=>{sel==='#up'?$('#fi').click():$('#clr').click()})}},true));
+['#clr'].forEach(sel=>$(sel).addEventListener('click',e=>{if(!unl){e.preventDefault();e.stopImmediatePropagation();askPw(()=>{sel==='#up'?$('#fi').click():$('#clr').click()})}},true));
 $('#lock').onclick=()=>{if(unl){unl=false;try{sessionStorage.removeItem('plbot_unl')}catch(e){}lockUI()}else askPw()};
 lockUI();
-document.addEventListener('drop',e=>{if(!unl){e.preventDefault();e.stopImmediatePropagation();askPw()}},true);
+
 
 $('#files').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='bot'){$('#warn').textContent='이촌봇 데이터를 다시 불러오는 중…';loadBot()}else $('#up').click()});
 
