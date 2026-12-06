@@ -306,7 +306,7 @@ function unlock(){try{ctx()}catch(e){}}
 ['pointerdown','touchstart','keydown'].forEach(function(e){addEventListener(e,unlock,{once:true,passive:true})});
 var wt=null;function ready(cb,hint){var x=mk();if(!x){cb();return}try{x.resume()}catch(e){}setTimeout(function(){if(x.state==='running'){cb();return}try{hint()}catch(e){}var fin=false;function f(){if(fin)return;fin=true;wt=null;cb()}wt=function(){x.resume().then(f,f)};setTimeout(f,2200)},90)}
 return{ready:ready,waiting:function(){return!!wt},release:function(){if(wt)wt()},start:function(){try{P.start()}catch(e){}},step:function(k){try{P.step(k)}catch(e){}},done:function(){played=1;try{P.done()}catch(e){}},tap:function(){if(played)return;played=1;go(P.done)}}})((document.documentElement.getAttribute('data-theme')||'tech'),'ib_sound');
-var S=["보안 모듈 · AES-256","이촌봇 손익 데이터 연결","KSB 계정 분류","월마감 예상 · 전년비 계산","점포이익 정리"],cells=B.querySelectorAll('.cell'),ln=B.querySelector('.ln'),dot=B.querySelector('.dot'),bar=document.getElementById('bxb'),pc=document.getElementById('bxp'),sub=document.getElementById('bxs'),k=0,done=false;
+var S=["이촌봇 손익 데이터 연결","KSB 계정 분류","월마감 예상 · 전년비 계산","점포이익 정리"],cells=B.querySelectorAll('.cell'),ln=B.querySelector('.ln'),dot=B.querySelector('.dot'),bar=document.getElementById('bxb'),pc=document.getElementById('bxp'),sub=document.getElementById('bxs'),k=0,done=false;
 function end(){if(done)return;done=true;B.classList.add('out');setTimeout(function(){B.remove()},550)}
 B.addEventListener('click',function(){if(SFX.waiting()){SFX.release();return}SFX.tap();end()});
 function tick(){if(done)return;
