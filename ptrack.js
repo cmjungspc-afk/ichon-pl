@@ -51,6 +51,22 @@
   /* 손익봇이 아닌 앱: 소리 버튼 옆에 '접속 로그' 버튼 */
   if(APP!=='ichon-pl'){var addBtn=function(){if(window.PStats)return window.PStats.addButton();load('https://cmjungspc-afk.github.io/ichon-pl/pstats.js').then(function(){window.PStats&&window.PStats.addButton()}).catch(function(){})};
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addBtn);else addBtn()}
+  /* 워터마크 (네 앱 공용): 화면 전체에 '기기 이름 · 기기번호 · 날짜 시각'을 옅게 깔아 둠 — 캡처가 밖으로 나가면 어느 기기에서 찍혔는지 알 수 있게.
+     터치·클릭은 그대로 통과(pointer-events:none). 1분마다 시각 갱신. 기기 이름은 접속 로그에서 붙인 이름 → 없으면 기종 */
+  (function(){
+    var el=null,label='',esc=function(t){return String(t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]})};
+    var stamp=function(){var d=new Date();return d.getFullYear()+'.'+pad(d.getMonth()+1)+'.'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+    var draw=function(){if(!document.body)return;if(!el){el=document.createElement('div');el.id='pwm';el.setAttribute('aria-hidden','true');
+        el.style.cssText='position:fixed;inset:0;z-index:2147483646;pointer-events:none;background-repeat:repeat;background-size:340px 200px;print-color-adjust:exact;-webkit-print-color-adjust:exact';document.body.appendChild(el)}
+      var t=esc((label?label+' · ':'')+'#'+String(P.dev).slice(-4)+' · '+stamp());
+      var svg='<svg xmlns="http://www.w3.org/2000/svg" width="340" height="200"><g transform="rotate(-22 170 100)" font-family="sans-serif" font-size="13" font-weight="700" fill="rgb(128,128,128)" fill-opacity="0.16" text-anchor="middle"><text x="170" y="92">'+t+'</text><text x="170" y="112" font-size="11" font-weight="400">PC이촌점 내부용 · 외부 공유 금지</text></g></svg>';
+      el.style.backgroundImage='url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'")'};
+    var setLabel=function(v){v=String(v||'').trim().slice(0,20);if(v&&v!==label){label=v;draw()}};
+    P.info().then(function(o){if(!label)setLabel(o.model||((o.os||'')+' '+(o.kind||'')))}).catch(function(){});
+    P.ready.then(function(db){return db.collection('pdev').doc(P.dev).get()}).then(function(s){var n=s&&s.exists&&s.data().name;if(n){label='';setLabel(n)}}).catch(function(){});
+    var boot=function(){draw();setInterval(draw,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)draw()})};
+    if(document.body)boot();else document.addEventListener('DOMContentLoaded',boot);
+  })();
   var go=function(){setTimeout(function(){start().catch(function(){})},1200)};
   if(document.readyState==='complete')go();else window.addEventListener('load',go);
 })();
