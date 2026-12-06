@@ -256,7 +256,7 @@ html #bootx .skip{position:absolute;bottom:max(18px,env(safe-area-inset-bottom))
 @keyframes lgrdr{0%{box-shadow:0 0 0 0 rgba(255,140,180,.8)}100%{box-shadow:0 0 0 10px rgba(255,140,180,0)}}
 @media (prefers-reduced-motion:reduce){#bootx .sec li.lg,#bootx .sec li.lg .rdr{animation:none}}
 </style>
-<script id="secjs">(function(){var B=document.getElementById('bootx');if(!B)return;var host=B.querySelector('.bx,.pw');if(!host)return;
+<script id="secjs">(function(){var B=document.getElementById('bootx');if(!B)return;var T0=performance.now(),TOT={'ichon-bot':1970,'card-proof':2600,'ichon-pl':2100,'ichon-schedule':2080}[location.pathname.split('/')[1]]||2300;var host=B.querySelector('.bx,.pw');if(!host)return;
 var el=document.createElement('div');el.className='sec';
 el.innerHTML='<div class="sech"><svg viewBox="0 0 24 24" fill="none" stroke="#2fbf71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z" fill="rgba(47,191,113,.15)"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><div><b>보안 · 유출 점검</b><small>열 때마다 자동으로 확인해요</small></div><span class="secb">점검 중</span></div><ul><li><i></i><span>보안 연결 (HTTPS · TLS)</span><em></em></li><li><i></i><span>암호화 엔진 자가진단 (AES-256)</span><em></em></li><li><i></i><span>공식 주소 확인 · 복제·도용 차단</span><em></em></li><li><i></i><span>화면 가로채기(iframe) 차단</span><em></em></li><li class="lg"><i></i><span><b class="rdr">📡</b>이 기기의 접속 기록을 남기고 있어요</span><em></em></li><li class="lg"><i></i><span><b class="rdr">🔏</b>워터마크를 생성 중이에요</span><em></em></li></ul>';
 var ft=host.querySelector('.bar,.pr');if(ft)host.insertBefore(el,ft);else host.appendChild(el);
@@ -272,9 +272,9 @@ var checks=[
  function(){return new Promise(function(res){var n=0,t=setInterval(function(){n++;var P=window.__ptrack,sk=false;try{sk=localStorage.getItem('ptrack_skip')==='1'}catch(e){}
    if(P&&P.dev){clearInterval(t);res([true,sk?'제외 기기':'● 기록중'])}else if(n>25){clearInterval(t);res([true,'잠시 후 연결'])}},60)})},
  function(){return new Promise(function(res){var n=0,t=setInterval(function(){n++;if(document.getElementById('pwm')){clearInterval(t);res([true,'● 적용'])}else if(n>40){clearInterval(t);res([true,'잠시 후 적용'])}},60)})}];
-var i=0;function next(){if(i>=checks.length){el.classList.add(bad?'bad':'done');el.querySelector('.secb').textContent=bad?'⚠ 확인 필요':'✓ 안전';return}
- li[i].classList.add('run');var k=i;checks[k]().then(function(r){setTimeout(function(){mark(k,r[0],r[1]);i++;next()},170)})}
-setTimeout(next,250)})();</script>
+var i=0;function next(){if(i>=checks.length){window.__secDone=1;el.classList.add(bad?'bad':'done');el.querySelector('.secb').textContent=bad?'⚠ 확인 필요':'✓ 안전';return}
+ li[i].classList.add('run');var k=i;checks[k]().then(function(r){/* 일반 항목은 빠르게, 분홍 박스(접속 기록·워터마크)는 남은 시간을 나눠 천천히 — 전체 로딩 시간은 예전과 같게 */var lg=li[k].classList.contains('lg'),left=0;for(var j=k;j<li.length;j++)if(li[j].classList.contains('lg'))left++;var d=lg?Math.max(380,(T0+TOT-450-performance.now())/Math.max(1,left)):55;setTimeout(function(){mark(k,r[0],r[1]);i++;next()},d)})}
+setTimeout(next,120)})();</script>
 <script id="bootjs">(function(){var B=document.getElementById('bootx');if(!B)return;
 try{if(sessionStorage.getItem('boot-plbot')){B.remove();return}sessionStorage.setItem('boot-plbot','1')}catch(e){}
 var SFX=(function(style,key){var on=true;try{var q=localStorage.getItem(key);on=q!=='0'}catch(e){}
@@ -311,8 +311,8 @@ function end(){if(done)return;done=true;B.classList.add('out');setTimeout(functi
 B.addEventListener('click',function(){if(SFX.waiting()){SFX.release();return}SFX.tap();end()});
 function tick(){if(done)return;
  if(k<S.length){if(k===0)SFX.start();SFX.step(k);sub.textContent=S[k];if(cells[k])cells[k].classList.add('on');if(k===S.length-2){ln.classList.add('on')}
-  k++;var p=Math.round(k/S.length*100);bar.style.width=p+'%';pc.textContent=p+'%';setTimeout(tick,260+Math.random()*160)}
- else{SFX.done();dot.classList.add('on');sub.textContent='준비 완료';setTimeout(end,700)}}
+  k++;var p=Math.round(k/S.length*100);bar.style.width=p+'%';pc.textContent=p+'%';setTimeout(tick,100+Math.random()*40)}
+ else{SFX.done();dot.classList.add('on');sub.textContent='준비 완료';(function w(){if(window.__secDone||!document.querySelector('#bootx .sec'))setTimeout(end,700);else setTimeout(w,50)})()}}
 SFX.ready(function(){var q=B.querySelector('.skip');if(q)q.textContent='화면을 누르면 건너뛰기';setTimeout(tick,300);setTimeout(end,4600)},function(){var q=B.querySelector('.skip');if(q)q.textContent='🔊 화면을 터치하면 소리와 함께 시작돼요'})})();</script></div><!--/boot-->
 
 <header class="top-bar">
