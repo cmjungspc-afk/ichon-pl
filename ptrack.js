@@ -1,7 +1,7 @@
-/* 접속 기록 — 네 앱(이촌봇·스케쥴표·법카증빙·손익봇) 공용
+/* 접속 기록 — 네 앱(데이터봇·스케쥴봇·법카봇·손익봇) 공용
    · 지금 보고 있는 기기 수(45초마다 신호, 닫으면 지움)
    · 날짜별 방문 수 / 시간대별 / 기기 수 (이름 없이 무작위 기기번호만)
-   저장: 스케쥴표 Firebase(ichon-schedule) Firestore — presence, pstats 컬렉션 */
+   저장: 스케쥴봇 Firebase(ichon-schedule) Firestore — presence, pstats 컬렉션 */
 (function(){
   if(window.__ptrack)return;
   var me=document.currentScript,APP=(me&&me.dataset.app)||(location.pathname.split('/')[1]||'app');

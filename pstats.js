@@ -5,7 +5,7 @@
 (function(){
   if(window.PStats)return;
   var PWH='6fce82dc47170ed88072a8cb1f2063250675ec40b58cb4e3d4308fe776723c72';
-  var APPS=[['ichon-bot','이촌봇','#c6f432'],['ichon-schedule','스케쥴표','#4f9dff'],['card-proof','법카증빙','#2fd2ff'],['ichon-pl','손익봇','#ffd43b']];
+  var APPS=[['ichon-bot','데이터봇','#c6f432'],['ichon-schedule','스케쥴봇','#4f9dff'],['card-proof','법카봇','#2fd2ff'],['ichon-pl','손익봇','#ffd43b']];
   var ST={days:14,rows:[],devs:[],live:{},liveDev:{},err:'',unsub:null,re:null,el:null,edit:null};
   var $=function(s,r){return (r||document).querySelector(s)};
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
