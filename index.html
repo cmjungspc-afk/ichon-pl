@@ -1041,50 +1041,48 @@ html body .hwb i{font-style:normal;width:20px;height:20px;border-radius:50%;disp
 @keyframes hwbp{70%,100%{box-shadow:0 0 0 9px rgba(224,197,143,0),0 6px 16px -8px #000}}
 @media (prefers-reduced-motion:reduce){#howx *{animation-duration:.01s!important;transition-duration:.01s!important}.hwb{animation:none}}
 
-#howx .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
-@media(max-width:400px){#howx .two{gap:6px}}
-#howx .fx{border:1px solid #37445f;border-radius:9px;overflow:hidden;opacity:0;transform:translateY(8px);transition:all .35s;margin-bottom:6px}
-#howx .fx.in{opacity:1;transform:none}
-#howx .fx h6{margin:0;padding:4px 7px;background:#1d5f3a;color:#e9fff1;font-size:10px;font-weight:700;font-family:inherit}
-#howx .fx p{margin:0;padding:4px 6px;border-top:1px solid #2a3548;display:grid;grid-template-columns:1fr auto;gap:2px 6px;font-size:9.5px;align-items:center}
-#howx .fx p u{text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d5dce8}
-#howx .fx p b{font-weight:600;font-variant-numeric:tabular-nums;color:#fff;font-family:inherit}
-#howx .fx p em{grid-column:1/-1;font-style:normal;font-size:9px;font-weight:700;padding:1px 6px;border-radius:99px;justify-self:start;background:var(--c);color:#10141c;opacity:0;transform:scale(.6);transition:all .25s;height:0;overflow:hidden}
-#howx .fx p em.in{opacity:1;transform:none;height:auto}
-#howx .fx p.gone{opacity:.32}
-#howx .pl td{text-align:right;font-variant-numeric:tabular-nums;height:22px;font-size:10.5px}
-#howx .pl td:first-child{text-align:left;font-weight:600;font-size:10px}
-#howx .pl td:first-child i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--c);margin-right:4px;vertical-align:1px}
-#howx .pl tr.h td{background:#232d42;font-weight:700}
-#howx .pl tr.man td:nth-child(2){background:#4a4410;color:#fff39a;transition:background .3s}
-#howx .pl tr.man.on td:nth-child(2){background:#ffe600;color:#111;font-weight:700}
-#howx .pl tr.tot td{background:#17301f;font-weight:800;color:#bff0cd}
-#howx .pl td small{font-size:8.5px;color:#8fa0b8;margin-left:2px}
-#howx .dl{display:flex;gap:6px;margin-top:8px}#howx .dl span{flex:1;text-align:center;padding:6px 4px;border-radius:9px;border:1px solid #35435f;font-size:11px;color:#cfd8e6}#howx .dl span b{display:block;color:var(--hk);font-size:12px;font-family:inherit}
-@media(max-width:520px){.top-bar{flex-wrap:wrap;row-gap:8px}.top-bar .brand{flex:1 1 auto;min-width:0}.top-bar .brand b{white-space:nowrap}.top-bar .mon{flex:1 0 100%;justify-content:center;margin:0}}</style><div class="hx" role="dialog" aria-label="작동기재"><div class="hxh"><b><small>HOW IT WORKS</small>엑셀이 손익표가 되는 과정</b><button type="button" id="hwre">↻ 다시 보기</button><button type="button" id="hwx">✕ 닫기</button></div><div class="dots" id="hwdots"><i></i><i></i><i></i><i></i><i></i></div><p class="cap" id="hwcap"></p><div class="two"><div>
- <div class="fx" id="hwf1"><h6>KSB1.xlsx · 원가요소별</h6>
-  <p data-k="jik" data-v="3420"><u>매출원가-직사입</u><b>3,420,000</b><em style="--c:#ffb067">직사입</em></p>
-  <p data-k="gisa" data-v="14200"><u>급여 (기사 코스트센터)</u><b>14,200,000</b><em style="--c:#7fd6c4">제조기사</em></p>
-  <p data-k="labor" data-v="9800"><u>급여-정규직</u><b>9,800,000</b><em style="--c:#8fb4ff">인건비</em></p>
-  <p data-k="labor" data-v="1150"><u>복리후생비-식대</u><b>1,150,000</b><em style="--c:#8fb4ff">인건비</em></p>
-  <p data-k="supply" data-v="2310"><u>소모품비-포장재</u><b>2,310,000</b><em style="--c:#e6a8ff">소모품비</em></p>
-  <p data-k="rent" data-v="6500"><u>지급임차료</u><b>6,500,000</b><em style="--c:#c8d2e2">임차료</em></p></div>
- <div class="fx" id="hwf2"><h6>제품매출원가.xlsx</h6>
-  <p data-k="hq" data-v="98400"><u>매출원가(표준) 합계</u><b>98,400,000</b><em style="--c:#c6f432">본사출하</em></p></div>
-</div><div><table class="pl" id="hwpl"><colgroup><col style="width:54%"><col></colgroup>
- <tr class="h"><td>손익표 (천원)</td><td>당월</td></tr>
- <tr class="man" data-k="sales"><td>순매출</td><td></td></tr>
- <tr data-k="hq"><td><i style="--c:#c6f432"></i>본사출하</td><td></td></tr>
- <tr class="man" data-k="sik"><td>식유통</td><td></td></tr>
- <tr data-k="jik"><td><i style="--c:#ffb067"></i>직사입</td><td></td></tr>
- <tr data-k="gisa"><td><i style="--c:#7fd6c4"></i>제조기사</td><td></td></tr>
- <tr class="man" data-k="sup"><td>제조지원</td><td></td></tr>
- <tr data-k="labor"><td><i style="--c:#8fb4ff"></i>인건비</td><td></td></tr>
- <tr data-k="supply"><td><i style="--c:#e6a8ff"></i>소모품비</td><td></td></tr>
- <tr data-k="rent"><td><i style="--c:#c8d2e2"></i>임차료</td><td></td></tr>
- <tr class="tot" data-k="op"><td>점포이익</td><td></td></tr></table></div></div>
+#howx .files{display:flex;gap:6px;margin:0 0 8px}
+#howx .files span{flex:1;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 9px;border-radius:9px;background:#143d27;border:1px solid #2a6b45;color:#e6fff0;font-size:11px;font-weight:700;opacity:0;transform:translateY(8px);transition:all .35s}
+#howx .files span.in{opacity:1;transform:none}#howx .files span b{font-family:inherit;color:var(--hk);font-size:12px;font-variant-numeric:tabular-nums}
+#howx .slot{position:relative;height:150px;margin-bottom:8px}
+#howx .scan{position:absolute;inset:0;display:grid;grid-template-columns:1fr 92px;gap:8px;transition:opacity .35s}
+#howx .tk{border:1px solid #37445f;border-radius:10px;overflow:hidden;background:#0b0f17;position:relative}
+#howx .tk:after{content:"";position:absolute;left:0;right:0;top:0;height:28px;background:linear-gradient(180deg,color-mix(in srgb,var(--hk) 26%,transparent),transparent);border-top:2px solid var(--hk);pointer-events:none}
+#howx .tk p{margin:0;height:25px;padding:0 7px;display:grid;grid-template-columns:1fr auto auto;gap:5px;align-items:center;font-size:10px;border-bottom:1px solid #1f2838;color:#d5dce8}
+#howx .tk p u{text-decoration:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#howx .tk p b{font-family:inherit;font-weight:500;font-variant-numeric:tabular-nums;color:#9fb0c8;font-size:9.5px}
+#howx .tk p em{font-style:normal;font-size:8.5px;font-weight:800;padding:2px 5px;border-radius:99px;background:var(--c);color:#10141c;white-space:nowrap}
+#howx .cnt{border:1px solid #37445f;border-radius:10px;background:#0b0f17;display:grid;place-content:center;text-align:center;gap:2px}
+#howx .cnt b{font-family:inherit;font-size:30px;font-weight:800;color:var(--hk);font-variant-numeric:tabular-nums;line-height:1;letter-spacing:-.02em}
+#howx .cnt small{font-size:10.5px;color:#9fb0c8}#howx .cnt i{font-style:normal;font-size:10px;color:#6f7d93;margin-top:6px;display:block}
+#howx .plw{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .35s}
+#howx .slot.b .scan{opacity:0}#howx .slot.b .plw{opacity:1}
+#howx .pl td{height:auto;padding:3px 4px;font-size:10px}
+#howx .pl td.n{text-align:left;font-weight:600;background:#1c2536;font-size:9.5px}
+#howx .pl td.v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+#howx .pl td.man{background:#4a4410;color:#fff39a;transition:background .3s}#howx .pl td.man.on{background:#ffe600;color:#111;font-weight:800}
+#howx .pl tr.tot td{background:#17301f;font-weight:800;color:#bff0cd;font-size:11.5px;padding:5px 4px}
+#howx .pl td small{font-size:9px;color:#8fd9a0;margin-left:3px}
+#howx .bkh{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 5px;font-size:10.5px;color:#9fb0c8;font-weight:700}
+#howx .bkh b{font-family:inherit;color:var(--hk)}
+#howx .bk{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#howx .bk span{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:4px 6px;border-radius:7px;border:1px solid #2a3548;background:#121925;font-size:10px;color:#74819a;transition:border-color .2s,color .2s,opacity .3s;border-left:3px solid #2a3548;white-space:nowrap;overflow:hidden}
+#howx .bk span.on{color:#e9edf5;border-left-color:var(--c)}
+#howx .bk span.hit{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,#121925)}
+#howx .bk span b{font-family:inherit;font-variant-numeric:tabular-nums;font-weight:700;color:var(--c);font-size:10px}
+#howx .bk span.sent{opacity:.38}
+#howx .stat{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:9px;padding:8px;border-radius:11px;background:linear-gradient(90deg,#1a2a12,#12261d);border:1px solid #3d5c22;font-size:11px;color:#b9c7d8}
+#howx .stat b{font-family:inherit;font-size:17px;font-weight:800;color:var(--hk);letter-spacing:-.02em}#howx .stat i{font-style:normal;color:#6f7d93}
+#howx .dl{display:flex;gap:6px;margin-top:8px}#howx .dl span{flex:1;text-align:center;padding:6px 4px;border-radius:9px;border:1px solid #35435f;font-size:10.5px;color:#cfd8e6}#howx .dl span b{display:block;color:var(--hk);font-size:12px;font-family:inherit}
+@media(max-width:520px){.top-bar{flex-wrap:wrap;row-gap:8px}.top-bar .brand{flex:1 1 auto;min-width:0}.top-bar .brand b{white-space:nowrap}.top-bar .mon{flex:1 0 100%;justify-content:center;margin:0}}
+</style><div class="hx" role="dialog" aria-label="작동기재"><div class="hxh"><b><small>HOW IT WORKS</small>798줄이 손익표 한 장이 되는 과정</b><button type="button" id="hwre">↻ 다시 보기</button><button type="button" id="hwx">✕ 닫기</button></div><div class="dots" id="hwdots"><i></i><i></i><i></i><i></i><i></i></div><p class="cap" id="hwcap"></p><div class="files"><span id="hwf1">KSB1.xlsx<b>412줄</b></span><span id="hwf2">제품매출원가.xlsx<b>386줄</b></span></div>
+<div class="slot" id="hwslot"><div class="scan"><div class="tk" id="hwtk"></div><div class="cnt"><div><b id="hwn">0</b><small>/ 798줄 읽음</small><i id="hwsp">대기 중</i></div></div></div>
+<div class="plw"><table class="pl" id="hwpl"><colgroup><col style="width:22%"><col style="width:28%"><col style="width:22%"><col style="width:28%"></colgroup></table></div></div>
+<div class="bkh"><span>유형별 분류함</span><span><b id="hwbn">0</b> / 21개 유형 사용</span></div>
+<div class="bk" id="hwbk"></div>
+<div class="fin" id="hwstat"><div class="stat"><b>798줄</b><i>→</i><b>21개 유형</b><i>→</i><b>손익표 한 장</b></div></div>
 <div class="fin" id="hwfin"><div class="dl"><span><b>엑셀 다운로드</b>손익 양식 그대로</span><span><b>복붙용 복사</b>회사 엑셀에 붙여넣기</span></div></div>
-<p class="note">예시 숫자예요. 엑셀은 이 기기 안에서만 읽고, 전년 실적은 데이터봇에서 불러와요. 기타 경비(통신비·수도비·보험료 등)도 같은 방식으로 나뉘어요.</p></div><script>(function(){const X=document.getElementById('howx'),q=id=>document.getElementById(id),qa=s=>[...X.querySelectorAll(s)];let run=0;
+<p class="note">줄 수·금액은 예시예요. 엑셀은 이 기기 안에서만 읽어요.</p></div><script>(function(){const X=document.getElementById('howx'),q=id=>document.getElementById(id),qa=s=>[...X.querySelectorAll(s)];let run=0;
 const sl=(ms,r)=>new Promise((ok,no)=>setTimeout(()=>r===run?ok():no('stop'),ms));
 const cap=(i,t,s)=>{q('hwcap').innerHTML=t+(s?'<small>'+s+'</small>':'');[...q('hwdots').children].forEach((d,k)=>d.classList.toggle('on',k<=i))};
 const pop=e=>{e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')};
@@ -1093,18 +1091,31 @@ async function fly(src,dst,text,r,keep){const a=src.getBoundingClientRect(),b=ds
 function open(){X.hidden=false;play()}function close(){run++;X.hidden=true;document.querySelectorAll('.hwfly').forEach(e=>e.remove())}
 q('hwre').onclick=()=>play();q('hwx').onclick=close;X.addEventListener('click',e=>{if(e.target===X)close()});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#hwbtn');if(b){e.preventDefault();e.stopPropagation();open()}},true);window.howDemo=open;
-const N=v=>Math.round(v).toLocaleString(),row=k=>q('hwpl').querySelector('tr[data-k="'+k+'"]'),val=k=>row(k).children[1];
-function reset(){qa('.fx').forEach(f=>f.classList.remove('in'));qa('.fx p').forEach(p=>p.classList.remove('gone'));qa('.fx em').forEach(e=>e.classList.remove('in'));qa('.pl tr[data-k] td:nth-child(2)').forEach(t=>{t.textContent='';t.classList.remove('pop')});qa('.pl tr.man').forEach(t=>t.classList.remove('on'));q('hwfin').classList.remove('in')}
+const N=v=>Math.round(v).toLocaleString();
+const B=[['hq','본사출하','#c6f432',386,168400,['제품 · 우유식빵','제품 · 소금버터롤','제품 · 치킨클럽 샌드','제품 · 생크림 케이크','제품 · 크라상','제품 · 밤식빵']],['jik','직사입','#ffb067',34,3420,['매출원가-직사입']],['loss','로스','#ff8f86',28,5150,['매출원가-폐기','매출원가-실사']],['gisa','제조기사','#7fd6c4',46,24200,['급여 (기사)','상여 (기사)']],['labor','인건비','#8fb4ff',88,38950,['급여-정규직','급여-아르바이트','복리후생비-식대','상여-정기']],['supply','소모품비','#e6a8ff',61,4310,['소모품비-포장재','소모품비-위생용품','소모품비-주방']],['dep','감가상각','#c8d2e2',12,3840,['감가상각비-집기']],['rent','임차료','#f5d76e',3,18500,['지급임차료']],['power','전력비','#ffe27a',4,3980,['수도광열비-전력비']],['fee','수수료','#9ad0ff',37,9120,['지급수수료-카드','지급수수료-배달']],
+['e','통신비','#9aa8c0',6,180,['통신비-인터넷']],['e','수도비','#9aa8c0',3,420,['수도광열비-수도']],['e','여비교통비','#9aa8c0',9,95,['여비교통비-시내']],['e','세금과공과','#9aa8c0',14,610,['세금과공과-면허세','국민연금']],['e','보험료','#9aa8c0',11,730,['보험료-화재','고용보험']],['e','관리비','#9aa8c0',5,1250,['지급수수료-관리비']],['e','광고선전비','#9aa8c0',8,340,['광고선전비-판촉']],['e','운반비','#9aa8c0',7,160,['운반비-퀵']],['e','연료비','#9aa8c0',4,290,['가스비']],['e','수선비','#9aa8c0',10,450,['수선비-설비']],['e','잡비','#9aa8c0',22,130,['잡비-기타']]];
+const TOTAL=B.reduce((a,b)=>a+b[3],0),ETC=B.filter(b=>b[0]==='e').reduce((a,b)=>a+b[4],0);
+const PL=[['sales','순매출',1],['labor','인건비'],['hq','본사출하'],['supply','소모품비'],['sik','식유통',1],['dep','감가상각'],['jik','직사입'],['rent','임차료'],['loss','로스'],['power','전력비'],['gisa','제조기사'],['fee','수수료'],['sup','제조지원',1],['e','기타 경비']];
+const bk=q('hwbk'),tk=q('hwtk'),pl=q('hwpl'),val=k=>pl.querySelector('[data-k="'+k+'"]');
+function reset(){bk.innerHTML=B.map(b=>`<span style="--c:${b[2]}"><u style="text-decoration:none">${b[1]}</u><b></b></span>`).join('');tk.innerHTML='';q('hwn').textContent='0';q('hwbn').textContent='0';q('hwsp').textContent='대기 중';
+  let h='';for(let i=0;i<PL.length;i+=2)h+='<tr>'+[PL[i],PL[i+1]].map(p=>`<td class="n">${p[1]}</td><td class="v${p[2]?' man':''}" data-k="${p[0]}"></td>`).join('')+'</tr>';
+  pl.innerHTML=h+'<tr class="tot"><td class="n" colspan="2" style="background:#17301f">점포이익</td><td class="v" colspan="2" data-k="op"></td></tr>';
+  q('hwslot').classList.remove('b');['hwf1','hwf2','hwstat','hwfin'].forEach(i=>q(i).classList.remove('in'))}
+function line(b){const p=document.createElement('p'),nm=b[5][Math.random()*b[5].length|0];p.innerHTML=`<u>${nm}</u><b>${N(1e4+Math.random()*9e5)}</b><em style="--c:${b[2]}">${b[1]}</em>`;tk.prepend(p);while(tk.children.length>6)tk.lastChild.remove()}
+function hit(i){const e=bk.children[i];e.classList.add('on','hit');setTimeout(()=>e.classList.remove('hit'),160)}
+function prog(f){q('hwn').textContent=N(TOTAL*f);let u=0;B.forEach((b,i)=>{const c=Math.round(b[3]*f);if(c){bk.children[i].classList.add('on');bk.children[i].lastChild.textContent=c+'줄';u++}});q('hwbn').textContent=u}
 async function play(){const r=++run;reset();try{
-  cap(0,'① <em>엑셀 올리기</em>로 KSB1 · 제품매출원가 두 파일을 넣어요','ERP에서 내려받은 파일 그대로 올리면 돼요');await sl(600,r);q('hwf1').classList.add('in');await sl(450,r);q('hwf2').classList.add('in');await sl(1300,r);
-  cap(1,'② 줄마다 <em>어떤 유형인지</em> 계정 이름으로 가려내요','제조기사 코스트센터 급여는 제조기사, 매출원가-직사입은 직사입 … 이런 식이에요');
-  for(const p of qa('.fx p')){await sl(380,r);p.querySelector('em').classList.add('in')}await sl(1100,r);
-  cap(2,'③ 유형별로 <em>합쳐서</em> 손익표 칸에 넣어요 (원 → 천원)','같은 유형이 여러 줄이면 더해져요 — 인건비 9,800 + 1,150 = 10,950');const S={};
-  for(const p of qa('.fx p')){const k=p.dataset.k,v=+p.dataset.v;S[k]=(S[k]||0)+v;await fly(p.querySelector('b'),val(k),N(S[k]),r);p.classList.add('gone');await sl(k==='labor'?420:200,r)}
-  await sl(700,r);cap(3,'④ <em>노란 칸</em>(순매출 · 식유통 · 제조지원)은 직접 넣어요','파일에 없는 숫자라 손으로 적는 칸이에요');
-  for(const [k,v] of [['sales',364000],['sik',21500],['sup',4800]]){row(k).classList.add('on');await sl(350,r);val(k).textContent=N(v);pop(val(k));await sl(550,r)}
-  cap(4,'⑤ <em>점포이익</em>이 자동으로 계산돼요 — 내려받거나 복사하면 끝!','원가율 · 인건비율 · 전년비도 같이 채워져요');await sl(400,r);
-  const op=364000-98400-21500-3420-14200-4800-10950-2310-6500;val('op').innerHTML=N(op)+'<small>'+(op/364000*100).toFixed(1)+'%</small>';pop(val('op'));await sl(600,r);q('hwfin').classList.add('in');await sl(5200,r);play()}catch(e){}}
+  cap(0,'① 엑셀 두 개를 올리면 <em>798줄</em>이 들어와요','ERP에서 내려받은 그대로 — 손으로 하면 한 줄씩 찾아서 더해야 하는 양이에요');await sl(500,r);q('hwf1').classList.add('in');await sl(400,r);q('hwf2').classList.add('in');await sl(1500,r);
+  cap(1,'② 줄마다 계정 이름을 읽고 <em>유형 딱지</em>를 붙여요','급여 (기사) → 제조기사, 매출원가-폐기 → 로스 … 분류 규칙 약 30개가 들어 있어요');q('hwsp').textContent='읽는 중…';
+  const first=[3,2,4,13,0];for(let i=0;i<first.length;i++){line(B[first[i]]);hit(first[i]);bk.children[first[i]].lastChild.textContent='1줄';q('hwn').textContent=i+1;q('hwbn').textContent=i+1;await sl(620,r)}
+  cap(2,'③ 나머지 수백 줄은 <em>한 번에</em> 분류함으로 들어가요','같은 유형끼리 자동으로 모이고 금액이 더해져요');q('hwsp').textContent='⚡ 자동 분류';
+  const T=95;for(let t=1;t<=T;t++){const i=Math.random()*B.length|0;line(B[i]);hit(i);prog(Math.max(5/TOTAL,(t/T)*(t/T)));await sl(t<12?90:34,r)}
+  prog(1);q('hwsp').textContent='✓ 분류 끝';await sl(500,r);q('hwstat').classList.add('in');await sl(1700,r);
+  cap(3,'④ 유형별 합계가 <em>손익표 칸</em>으로 들어가요 (원 → 천원)','기타 경비 11개 유형은 세부 줄에도 따로 채워져요');q('hwslot').classList.add('b');await sl(500,r);
+  const jobs=[];let d=0;B.forEach((b,i)=>{const k=b[0],e=bk.children[i];jobs.push((async()=>{await sl(d,r);await fly(e,val(k),k==='e'?N(ETC):N(b[4]),r);e.classList.add('sent')})());d+=k==='e'?70:260});await Promise.all(jobs);await sl(900,r);
+  cap(4,'⑤ <em>노란 칸</em>만 직접 넣으면 <em>점포이익</em>까지 자동 계산!','원가율 · 인건비율 · 전년비도 같이 채워져요');
+  for(const [k,v] of [['sales',364000],['sik',21500],['sup',4800]]){val(k).classList.add('on');await sl(300,r);val(k).textContent=N(v);pop(val(k));await sl(480,r)}
+  const op=364000-21500-4800-ETC-B.filter(b=>b[0]!=='e').reduce((a,b)=>a+b[4],0);val('op').innerHTML=N(op)+'<small>'+(op/364000*100).toFixed(1)+'%</small>';pop(val('op'));await sl(600,r);q('hwfin').classList.add('in');await sl(6000,r);play()}catch(e){}}
 })();</script></div><!--/howx-->
 </body>
 </html>
