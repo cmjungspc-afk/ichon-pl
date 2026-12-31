@@ -529,7 +529,10 @@ const st={ksb:null,out:null,bad:''};
 const LS='plbot:v2';
 let S={m:{},tab:'main',cur:''};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+/* 입력값 저장: 공간이 모자라면 다른 달 원본 엑셀부터 비우고 다시 저장, 그래도 안 되면 경고 */
+const save=()=>{const j=JSON.stringify(S);try{localStorage.setItem(LS,j);return true}catch(e){}
+  try{const cur=$('#mon')&&$('#mon').value;const fs=JSON.parse(localStorage.getItem('plbot:files')||'{}');for(const k of Object.keys(fs))if(k!==cur)delete fs[k];localStorage.setItem('plbot:files',JSON.stringify(fs));localStorage.setItem(LS,j);return true}catch(e){}
+  try{const w=$('#warn');w.textContent='⚠ 저장 공간이 부족해 방금 입력이 저장되지 않았어요';w.classList.add('flash')}catch(e){}return false};
 const n=v=>{const x=parseFloat(String(v??'').replace(/[,\s%]/g,'').replace(/^\((.*)\)$/,'-$1'));return isFinite(x)?x:null};
 const f=v=>{if(v===null||v===undefined||!isFinite(v))return '';const r=Math.round(v);if(r===0)return '-';const s=Math.abs(r).toLocaleString('ko-KR');return r<0?'('+s+')':s};
 const fm=v=>{if(!isFinite(v))return '';const r=Math.round(v);if(r===0)return '-';return (r<0?'- ':'')+Math.abs(r).toLocaleString('ko-KR')};
@@ -577,7 +580,11 @@ $('#fi').onchange=e=>{load([...e.target.files]);e.target.value=''};
 document.body.addEventListener('dragover',e=>{e.preventDefault();$('#up').classList.add('drag')});
 document.body.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('#up').classList.remove('drag')});
 document.body.addEventListener('drop',e=>{e.preventDefault();$('#up').classList.remove('drag');load([...e.dataTransfer.files])});
-$('#clr').onclick=()=>{delete S.m[mk()];delete FS[mk()];persistF();restoreFiles();save();render()};
+$('#clr').onclick=()=>{const k=mk();const [y,m]=k.split('-');if(!confirm(`${y}년 ${Number(m)}월 입력값과 올린 파일을 모두 지울까요?\n(지운 뒤에도 '↩ 되살리기'로 한 번 되돌릴 수 있어요)`))return;
+  try{localStorage.setItem('plbot:undo',JSON.stringify({k,m:S.m[k]||null,f:FS[k]||null}))}catch(e){try{localStorage.setItem('plbot:undo',JSON.stringify({k,m:S.m[k]||null,f:null}))}catch(x){}}
+  delete S.m[k];delete FS[k];persistF();restoreFiles();save();render()};
+const undoInfo=()=>{try{const u=JSON.parse(localStorage.getItem('plbot:undo')||'null');return u&&u.k===mk()?u:null}catch(e){return null}};
+document.addEventListener('click',e=>{if(!e.target.closest('[data-act="undo"]'))return;const u=undoInfo();if(!u)return;if(u.m)S.m[u.k]=u.m;if(u.f){FS[u.k]=u.f;persistF()}try{localStorage.removeItem('plbot:undo')}catch(x){}save();restoreFiles();render();flash('지웠던 입력을 되살렸어요')});
 
 const NOTE={
  real:'월중 : 마감예상원가금액 기입 / 출하마진은 진행비율만큼 기입<br>마감 : 상단에 정리된 원가금액과 출하마진금액 기입',
@@ -735,7 +742,7 @@ const inp=(k,val,ov,pct)=>`<input class="yin ${n(ov[k])!==null?'ov':''}" data-ov
 function render(){
   {const [y,m]=mk().split('-');$('#mlab').textContent=`${y}년 ${Number(m)}월`}
   const {t,b,ov,cur}=compute(),py=pyv(),P=t.prog||NaN,Sl=b.sales||NaN;last={t,b,py};
-  $('#files').innerHTML=`<button type="button" class="chip ${BOT.ok?'ok':''}" data-act="bot">데이터봇${BOT.ok?' ✓':' ↻'}</button> <button type="button" class="chip ${st.ksb?'ok':''}" data-act="up">KSB1 ${st.ksb?'✓ '+esc(st.ksb.ym):'＋ 올리기'}</button> <button type="button" class="chip ${st.out?'ok':''}" data-act="up">본사 주문원장 ${st.out?'✓':'＋ 올리기'}</button> <button type="button" class="chip ${st.sik?'ok':''}" data-act="up">식유통 주문원장 ${st.sik?'✓':'＋ 올리기'}</button>`+(st.bad?` <span class="chip">인식 못 함: ${esc(st.bad)}</span>`:'');
+  $('#files').innerHTML=`<button type="button" class="chip ${BOT.ok?'ok':''}" data-act="bot">데이터봇${BOT.ok?' ✓':' ↻'}</button> <button type="button" class="chip ${st.ksb?'ok':''}" data-act="up">KSB1 ${st.ksb?'✓ '+esc(st.ksb.ym):'＋ 올리기'}</button> <button type="button" class="chip ${st.out?'ok':''}" data-act="up">본사 주문원장 ${st.out?'✓':'＋ 올리기'}</button> <button type="button" class="chip ${st.sik?'ok':''}" data-act="up">식유통 주문원장 ${st.sik?'✓':'＋ 올리기'}</button>`+(st.bad?` <span class="chip">인식 못 함: ${esc(st.bad)}</span>`:'')+(undoInfo()?` <button type="button" class="chip" data-act="undo" style="background:#c0504d;color:#fff">↩ 지운 입력 되살리기</button>`:'');
 
   const r=x=>p(x/P*100);
   const Y=(k,val,pct)=>`<td class="y">${inp(k,val,ov,pct)}</td>`;
@@ -1008,7 +1015,7 @@ $('#lock').onclick=()=>{if(unl){unl=false;try{sessionStorage.removeItem('plbot_u
 lockUI();
 
 
-$('#files').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='bot'){$('#warn').textContent='데이터봇 데이터를 다시 불러오는 중…';loadBot()}else $('#up').click()});
+$('#files').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='bot'){$('#warn').textContent='데이터봇 데이터를 다시 불러오는 중…';loadBot()}else if(b.dataset.act==='up')$('#up').click()});
 
 /* ---------- 앱 설치 ---------- */
 (()=>{const b=$('#inst'),hp=$('#instHelp');$('#instClose').onclick=()=>{hp.hidden=true};hp.addEventListener('click',e=>{if(e.target===hp)hp.hidden=true});
