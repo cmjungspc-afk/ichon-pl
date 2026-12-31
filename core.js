@@ -45,17 +45,19 @@ const CORE = {
     }
     return {acc:Object.values(acc),sums,etc,ym};
   },
+  isSup(r){ return /^(소모|장비)$/.test(String(r['자재그룹1 내역']||'').trim()); },
   out(rows){
-    let s=0,c=0,n=0;
-    for(const r of rows){ if(r['자재']===undefined||r['자재']===''||r['자재']===null) continue; s+=Number(r['출하매출액'])||0; c+=Number(r['매출원가(표준)'])||0; n++; }
-    return {sales:s/1000,std:c/1000,n};
+    let s=0,c=0,n=0,u=0,un=0;
+    for(const r of rows){ if(r['자재']===undefined||r['자재']===''||r['자재']===null) continue; const cc=Number(r['매출원가(표준)'])||0; s+=Number(r['출하매출액'])||0; c+=cc; n++;
+      /* 소모·장비는 원가가 아니라 소모품비 */ if(CORE.isSup(r)){u+=cc;un++} }
+    return {sales:s/1000,std:c/1000,n,sup:u/1000,supN:un};
   },
   // 파일에서 나오는 자동값 (천원)
   auto(ksb,out){
     const a={};
-    if(out) a.hq=out.std;
+    if(out) a.hq=out.std-(out.sup||0); /* 본사출하 = 상품·원료·재료·제품 (소모·장비 제외) */
     if(ksb){ const k=t=>ksb.sums[t]||0;
-      a.jik=k('jik'); a.gisa=k('gisa'); a.labor=k('labor'); a.supply=k('supply');
+      a.jik=k('jik'); a.gisa=k('gisa'); a.labor=k('labor'); a.supply=k('supply')+(out?out.sup||0:0); /* KSB 소모품비 + 주문원장 소모·장비 */
       a.dep=k('dep'); a.rent=k('rent'); a.power=k('power'); a.fee=k('fee');
       for(const s of CORE.ETC) if(s!=='물류비'&&s!=='제휴카드+HPC') a['e:'+s]=0;
       for(const [s,v] of Object.entries(ksb.etc)) a['e:'+s]=v; }

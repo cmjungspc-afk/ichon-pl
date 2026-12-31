@@ -674,16 +674,16 @@ function renderRaw(){
   const ov2=$('#outv');
   if(!st.outRaw){ov2.innerHTML='<h3>제품매출원가</h3>'+emptyBox('제품매출원가')}
   else{const q=RV.oq.trim();const rows=st.outRaw.filter(r=>!q||JSON.stringify(r).includes(q));
-    const S1=rows.reduce((a,r)=>a+(+r['출하매출액']||0),0),S2=rows.reduce((a,r)=>a+(+r['매출원가(표준)']||0),0);
-    let h=`<h3>제품매출원가</h3><div class="sub">${esc(st.outName)} · ${st.outRaw.length}개 품목 · 금액 단위 원 · 출하마진 = 매출원가(표준) − 출하매출액</div>
+    const isIt=r=>r['자재']!==undefined&&r['자재']!==null&&r['자재']!=='',S1=rows.filter(isIt).reduce((a,r)=>a+(+r['출하매출액']||0),0),S2=rows.filter(isIt).reduce((a,r)=>a+(+r['매출원가(표준)']||0),0);
+    let h=`<h3>제품매출원가</h3><div class="sub">${esc(st.outName)} · ${st.outRaw.length}개 품목 · 금액 단위 원 · 출하마진 = 매출원가(표준) − 출하매출액<br><b style="color:#c0504d">소모·장비는 원가에서 빼고 소모품비로 들어가요</b></div>
     <div class="bar2"><input class="q" id="oq" placeholder="검색 (품목·그룹)" value="${esc(RV.oq)}"><span class="seg"><button data-om="grp" class="${RV.omode==='grp'?'on':''}">그룹별</button><button data-om="all" class="${RV.omode==='all'?'on':''}">전체 품목</button></span></div>`;
     const rate=(a,b)=>a?(b/a*100).toFixed(1)+'%':'';
-    if(RV.omode==='grp'){const g={};for(const r of rows){const k=(r['자재유형']||'')+' · '+(r['자재그룹1 내역']||'');(g[k]=g[k]||{rows:[],s:0,c:0}).rows.push(r);g[k].s+=+r['출하매출액']||0;g[k].c+=+r['매출원가(표준)']||0}
+    if(RV.omode==='grp'){const g={};for(const r of rows){const k=(r['자재유형']||'')+' · '+(r['자재그룹1 내역']||'')+(CORE.isSup(r)?' → 소모품비':'');(g[k]=g[k]||{rows:[],s:0,c:0}).rows.push(r);g[k].s+=+r['출하매출액']||0;g[k].c+=+r['매출원가(표준)']||0}
       h+=`<table><tr><th>자재유형 · 그룹</th><th>품목 수</th><th>출하매출액</th><th>매출원가(표준)</th><th>원가율</th><th>출하마진</th></tr>`;
       for(const [k,x] of Object.entries(g).sort((a,b)=>b[1].s-a[1].s)){const op=RV.oopen[k];
         h+=`<tr class="gr ${op?'op':''}" data-og="${esc(k)}"><td>${esc(k)}</td><td class="num">${x.rows.length}</td><td class="num">${won(x.s)}</td><td class="num">${won(x.c)}</td><td class="num">${rate(x.s,x.c)}</td><td class="num">${won(x.c-x.s)}</td></tr>`;
         if(op)for(const r of x.rows.sort((a,b)=>(+b['출하매출액']||0)-(+a['출하매출액']||0)))h+=`<tr><td style="padding-left:24px">${esc(r['자재 내역'])} <span style="color:#999">${esc(r['자재'])}</span></td><td class="num">${esc(r['판매수량'])} ${esc(r['기본 단위']||'')}</td><td class="num">${won(r['출하매출액'])}</td><td class="num">${won(r['매출원가(표준)'])}</td><td class="num">${rate(+r['출하매출액'],+r['매출원가(표준)'])}</td><td class="num">${won((+r['매출원가(표준)']||0)-(+r['출하매출액']||0))}</td></tr>`}
-      h+=`<tr class="tot"><td colspan="2">합계</td><td class="num">${won(S1)}</td><td class="num">${won(S2)}</td><td class="num">${rate(S1,S2)}</td><td class="num">${won(S2-S1)}</td></tr></table>`}
+      h+=`<tr class="tot"><td colspan="2">합계</td><td class="num">${won(S1)}</td><td class="num">${won(S2)}</td><td class="num">${rate(S1,S2)}</td><td class="num">${won(S2-S1)}</td></tr>`+(()=>{const sr=rows.filter(r=>isIt(r)&&CORE.isSup(r)),u=sr.reduce((a,r)=>a+(+r['매출원가(표준)']||0),0);return sr.length?`<tr class="tot" style="color:#c0504d"><td colspan="3">ⓐ 소모·장비 → 소모품비</td><td class="num">${won(u)}</td><td colspan="2"></td></tr><tr class="tot"><td colspan="3">본사출하 원가 반영 (소모·장비 제외)</td><td class="num">${won(S2-u)}</td><td colspan="2"></td></tr>`:''})()+`</table>`}
     else{h+=`<table><tr><th>자재</th><th>자재 내역</th><th>자재그룹1</th><th>판매수량</th><th>출하매출액</th><th>매출원가(표준)</th><th>원가율</th></tr>`+rows.slice().sort((a,b)=>(+b['출하매출액']||0)-(+a['출하매출액']||0)).map(r=>`<tr><td>${esc(r['자재'])}</td><td>${esc(r['자재 내역'])}</td><td>${esc(r['자재그룹1 내역']||'')}</td><td class="num">${esc(r['판매수량'])}</td><td class="num">${won(r['출하매출액'])}</td><td class="num">${won(r['매출원가(표준)'])}</td><td class="num">${rate(+r['출하매출액'],+r['매출원가(표준)'])}</td></tr>`).join('')+`<tr class="tot"><td colspan="4">합계</td><td class="num">${won(S1)}</td><td class="num">${won(S2)}</td><td class="num">${rate(S1,S2)}</td></tr></table>`}
     ov2.innerHTML=h}
 }
@@ -774,6 +774,7 @@ function render(){
   if(st.ksb){
     const groups={};for(const a of st.ksb.acc){const g=LN[a.line]+(a.sub?'-'+a.sub:'');(groups[g]=groups[g]||[]).push(a)}
     let mh='<tr><th>손익계정</th><th>KSB 계정</th><th>금액</th></tr>';
+    if(st.out&&st.out.supN)(groups[LN.supply]=groups[LN.supply]||[]).push({name:'주문원장 소모·장비 ('+st.out.supN+'품목)',amt:st.out.sup*1000});
     for(const [g,arr] of Object.entries(groups).sort()){arr.forEach((a,i)=>{mh+=`<tr>${i===0?`<td class="acc" rowspan="${arr.length}">${esc(g)}<br><b>${f(arr.reduce((s,x)=>s+x.amt,0)/1000)}</b></td>`:''}<td>${esc(a.name)}</td><td class="num">${f(a.amt/1000)}</td></tr>`})}
     $('#map').innerHTML=mh;
   }else $('#map').innerHTML='<tr><td style="color:#888">KSB1 파일을 올리면 계정별로 정리돼요</td></tr>';
