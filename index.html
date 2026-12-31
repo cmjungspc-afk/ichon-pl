@@ -129,6 +129,7 @@ button.chip:active{filter:brightness(1.3)}
 @media(max-width:520px){.statp .live{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .hint{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(20,23,28,.9);color:#e8eaee;font:600 12px/1 var(--ui);padding:8px 12px;border-radius:999px;z-index:30;pointer-events:none;transition:opacity .4s}
 .mamt .yin{color:var(--red)!important;font-weight:700}
+.lossin label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#444}.lossin .lsi{width:100%;height:38px;font-size:16px;text-align:right;padding:0 8px;border:1.5px solid #c9a227;background:#fff8d6;border-radius:8px}
 </style>
 <style id="stxcss">
 .stx{margin:14px auto 6px;max-width:1000px;padding:6px;border-radius:16px;border:1px solid color-mix(in srgb,currentColor 12%,transparent);background:color-mix(in srgb,currentColor 3%,transparent);text-align:left;box-sizing:border-box;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -494,6 +495,11 @@ SFX.ready(function(){var q=B.querySelector('.skip');if(q)q.textContent='화면�
 <div class="view" id="v-rep">
   <div style="max-width:620px;font-family:'Nanum Gothic',sans-serif">
     <div style="display:flex;gap:8px;margin-bottom:8px;align-items:center"><button class="rb pri" id="copy">복사</button><span id="copied" style="color:#666"></span></div>
+    <div class="lossin" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px">
+      <label>LOSS율 (%)<input class="yin lsi" data-ov="lossr" inputmode="decimal" placeholder="9.1"></label>
+      <label>전년대비 (%p)<input class="yin lsi" data-ov="lossd" inputmode="decimal" placeholder="2.5 / -0.4"></label>
+      <label>할인 LOSS (%p)<input class="yin lsi" data-ov="lossdc" inputmode="decimal" placeholder="0.1"></label>
+    </div>
     <textarea id="rep" spellcheck="false" style="width:100%;min-height:420px;border:1px solid #bbb;padding:12px;font-size:14px;line-height:1.7"></textarea>
   </div>
 </div>
@@ -816,25 +822,40 @@ function render(){
   renderRaw();
   const mon=Number(String(mk()).slice(5))||'N';
   const pyG=py.goods&&py.sales?py.goods/py.sales*100:NaN;
-  const sg=x=>(x>=0?'+':'')+f(x);
+  /* 가마감 보고: 회사 양식 글자·띄어쓰기 그대로 */
+  const cm=x=>Math.round(Math.abs(x)).toLocaleString('ko-KR');
+  const sgn=(x,d,u)=>isFinite(x)?(x<0?'(-)':'(+)')+Math.abs(x).toFixed(d)+u:'';
+  const pc=(x,d=1)=>isFinite(x)?x.toFixed(d)+'%':'';
+  const neg=(x,s)=>(x<0?'(-)':'')+s;
+  let PF=b.profit;{const F=BOT.prog&&BOT.prog.month===mk()&&BOT.prog.forecast;const row=F&&(F.rows||[]).find(x=>x[0]==='점포이익');if(row&&Math.abs(row[1]-PF)<2)PF=row[1]}/* 데이터봇 확정값과 반올림 차이만 나면 확정값 사용 */
+  const gR=b.goods/Sl*100,inv=t.inv1&&t.inv0?t.inv1-t.inv0:null,ov2=M().ov,lr=n(ov2.lossr),ld=n(ov2.lossd),lc=n(ov2.lossdc);
+  for(const el of document.querySelectorAll('.lsi'))if(document.activeElement!==el){const x=ov2[el.dataset.ov];el.value=x==null?'':x}
   $('#rep').value=
 `[PC이촌점] ${mon}월 가마감 보고
 
-1. 목표 : ${f(b.target)}
-2. 실적 : ${f(b.sales)}
-3. 달성율 : ${b.target?p(b.sales/b.target*100):''} (※전년비 ${py.sales?p(b.sales/py.sales*100):''})
-4. 원가율 : ${p(b.goods/Sl*100)}${isFinite(pyG)?` (전년대비 ${(b.goods/Sl*100-pyG>=0?'+':'')+(b.goods/Sl*100-pyG).toFixed(1)}%p)`:''}
- ⓐ본사출하 ${r(t.hq)}
- ⓑ식유통 ${r(t.sik)}
- ⓒ직사입 ${r(t.jik)}
- ⓓ주류 ${r(t.liq)}
- ⓔ출하마진 ${r(t.mtop)}
- ⓕ재고차이 ${t.invd?r(-t.invd):''}
- ※당월 마감재고금액 : ${t.inv1?f(t.inv1):''}
-5. LOSS율 :
-★점포이익 : ${f(b.profit)} (${p(b.profit/Sl*100)})${py.profit!=null?` / 전년대비 ${sg(b.profit-py.profit)}`:''}
+1. 목표 : ${b.target?cm(b.target):''} 천
+2. 실적 : ${b.sales?cm(b.sales):''} 천
+3. 달성율 : ${b.target?pc(b.sales/b.target*100):''}
+ ※ 전년비 : ${py.sales?sgn((b.sales/py.sales-1)*100,1,'%'):''}
 
-이상입니다. (단위 천원)`;
+4. 원가율 : ${pc(gR)}${isFinite(pyG)?` (전년 ${pc(pyG)})`:''}
+- 전년대비 ${isFinite(pyG)?sgn(gR-pyG,1,'%p'):''}
+ ⓐ 본사출하 : ${cm(t.hq)}천 _ ${pc(t.hq/Sl*100)}
+ ⓑ 식유통 : ${cm(t.sik)}천 _ ${pc(t.sik/Sl*100)}
+ ⓒ 직사입 : ${cm(t.jik)}천 _ ${pc(t.jik/Sl*100)}
+ ⓓ 주류 : ${cm(t.liq)}천 _ ${pc(t.liq/Sl*100)}
+ ⓔ 출하마진 : ${neg(t.mtop,cm(t.mtop))}천 _ ${neg(t.mtop,pc(Math.abs(t.mtop)/Sl*100,2))}
+ ⓕ 재고차이 : ${inv==null?'':cm(inv)+'천 '+(inv<0?'감소':'증가')}
+  ※ 당월 마감재고금액 : ${t.inv1?cm(t.inv1):''}천
+
+5. LOSS율 : ${lr==null?'':lr.toFixed(1)+'%'}
+ - 전년대비 ${ld==null?'':sgn(ld,1,'%p')}
+ ※ 할인에 따른 LOSS 비율 : ${lc==null?'':lc.toFixed(1)+'%p'}
+
+★ 점포이익 ${neg(PF,cm(PF))} 천
+- 전년대비 ${py.profit!=null?sgn(Math.round(PF)-Math.round(py.profit),0,' 천').replace(/\)(\d+)/,(m,d)=>')'+Number(d).toLocaleString('ko-KR')):''}
+
+이상입니다.`;
 }
 
 document.addEventListener('change',e=>{
