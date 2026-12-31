@@ -992,14 +992,14 @@ const PWH='6fce82dc47170ed88072a8cb1f2063250675ec40b58cb4e3d4308fe776723c72';
 let unl=false;try{unl=sessionStorage.getItem('plbot_unl')==='1'}catch(e){}
 const lockUI=()=>{const c=$('#lock');c.textContent=unl?'🔓 수정 가능':'🔒 잠김';c.classList.toggle('ok',unl)};
 const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
-function askPw(then){if(document.getElementById('pwm'))return;const m=document.createElement('div');m.className='pwm';m.id='pwm';
+function askPw(then){if(document.getElementById('plpw'))return;/* 'pwm'은 워터마크가 쓰는 id라 겹치지 않게 */const m=document.createElement('div');m.className='pwm';m.id='plpw';
   m.innerHTML='<div class="pwbox" role="dialog" aria-label="비밀번호"><b>🔒 비밀번호를 입력하세요</b><p>손익 데이터를 수정하려면 비밀번호가 필요해요</p><input type="password" inputmode="numeric" autocomplete="off" maxlength="20"><div class="e"></div><div class="bb"><button type="button" class="cn">취소</button><button type="button" class="ok">확인</button></div></div>';
   document.body.appendChild(m);const i=m.querySelector('input');setTimeout(()=>i.focus(),50);
   const close=()=>m.remove();
   const go=async()=>{const v=i.value.replace(/\s+/g,'').toLowerCase();if(!v)return;if(await sha('plbot:'+v)===PWH){window.__SFX2&&__SFX2.unlock();unl=true;try{sessionStorage.setItem('plbot_unl','1')}catch(e){}lockUI();close();then&&then()}else{window.__SFX2&&__SFX2.wrong();m.querySelector('.e').textContent='비밀번호가 맞지 않아요';i.select()}};
   m.querySelector('.ok').onclick=go;m.querySelector('.cn').onclick=close;i.addEventListener('keydown',e=>{if(e.key==='Enter')go();if(e.key==='Escape')close()});m.addEventListener('click',e=>{if(e.target===m)close()})}
 const guarded=el=>el&&el.matches&&el.matches('[data-ov],[data-py],[data-note]');
-document.addEventListener('focusin',e=>{if(!unl&&guarded(e.target)){const t=e.target;t.blur();askPw(()=>t.focus())}},true);
+document.addEventListener('focusin',e=>{if(!guarded(e.target))return;const t=e.target;if(!unl){t.blur();askPw(()=>t.focus())}else setTimeout(()=>{try{t.select()}catch(x){}},0)},true);/* 누르면 칸 전체 선택 → 바로 새 숫자 입력 */
 ['#clr'].forEach(sel=>$(sel).addEventListener('click',e=>{if(!unl){e.preventDefault();e.stopImmediatePropagation();askPw(()=>{sel==='#up'?$('#fi').click():$('#clr').click()})}},true));
 $('#lock').onclick=()=>{if(unl){unl=false;try{sessionStorage.removeItem('plbot_unl')}catch(e){}lockUI()}else askPw()};
 lockUI();
