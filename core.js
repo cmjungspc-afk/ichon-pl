@@ -78,8 +78,11 @@ const CORE = {
   // v(key) = 덮어쓴 값 또는 자동값
   calc(v, etcNames){
     const t={};
-    t.prog=v('prog'); t.target=v('target'); t.hq=v('hq'); t.mrate=v('mrate');
-    t.mtop=t.prog*t.mrate/100; /* 출하마진율 = 진행실적 대비 (-)% */ t.sik=v('sik'); t.jik=v('jik'); t.liq=v('liq'); t.inv0=v('inv0'); t.inv1=v('inv1');
+    t.prog=v('prog'); t.target=v('target'); t.hq=v('hq');
+    /* 출하마진: 금액을 넣으면 비율 자동, 비율을 넣으면 금액 자동 (항상 (-)) */
+    const ma=v('mamt',null);
+    if(ma){ t.mtop=-Math.abs(ma); t.mrate=t.prog?t.mtop/t.prog*100:0; } else { t.mrate=v('mrate'); t.mtop=t.prog*t.mrate/100; }
+    t.sik=v('sik'); t.jik=v('jik'); t.liq=v('liq'); t.inv0=v('inv0'); t.inv1=v('inv1');
     t.invd=t.inv1&&t.inv0?t.inv1-t.inv0:0;
     t.realTop=t.hq+t.sik+t.jik+t.liq-t.invd; t.goodsTop=t.realTop+t.mtop;
     const b={};
