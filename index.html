@@ -560,7 +560,7 @@ async function load(files){
         const raw=rows.map(r=>{const o={};K.forEach(k=>{let v=r[k];if(v instanceof Date)v=`${v.getFullYear()}-${String(v.getMonth()+1).padStart(2,'0')}-${String(v.getDate()).padStart(2,'0')}`;o[k]=v});return o});
         st.ksb=CORE.ksb(raw);st.ksbRaw=raw;st.ksbName=file.name;if(st.ksb.ym){$('#mon').value=st.ksb.ym;S.cur=st.ksb.ym}
         F()[mk()]=Object.assign(F()[mk()]||{},{ksb:raw,ksbName:file.name});persistF()}
-      else if(t==='out'){const K=['자재유형','자재그룹1 내역','자재그룹2 내역','자재그룹3 내역','자재','자재 내역','판매수량','기본 단위','출하매출액','매출원가(표준)'];
+      else if(t==='out'){const K=['자재유형','As-Is 유형','자재그룹1 내역','자재그룹2 내역','자재그룹3 내역','자재','자재 내역','판매수량','기본 단위','출하매출액','매출원가(표준)'];
         const raw=rows.filter(r=>r['자재']!==''&&r['자재']!=null).map(r=>{const o={};K.forEach(k=>o[k]=r[k]);return o});
         st.out=CORE.out(raw);st.outRaw=raw;st.outName=file.name;F()[mk()]=Object.assign(F()[mk()]||{},{out:raw,outName:file.name});persistF()}
       else st.bad=file.name;
