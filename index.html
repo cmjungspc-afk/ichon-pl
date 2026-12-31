@@ -131,6 +131,7 @@ button.chip:active{filter:brightness(1.3)}
 .mamt .yin{color:var(--red)!important;font-weight:700}
 .lossin label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#444}.lossin .lsi{width:100%;height:38px;font-size:16px;text-align:right;padding:0 8px;border:1.5px solid #c9a227;background:#fff8d6;border-radius:8px}
 .itag{display:inline-flex;align-items:center;gap:3px;margin-left:5px;padding:0 6px 0 5px;height:14px;border-radius:999px;font-size:8.5px;font-weight:600;letter-spacing:-.1px;vertical-align:middle;white-space:nowrap;color:#8a5a00;background:linear-gradient(180deg,#fffaf0,#fdf0d2);box-shadow:inset 0 0 0 .75px rgba(176,122,0,.45)}.itag::before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.85}.itag.t2{color:#1d4f8c;background:linear-gradient(180deg,#f5f9ff,#e3edfb);box-shadow:inset 0 0 0 .75px rgba(29,79,140,.4)}.itag.t3{color:#4b5563;background:linear-gradient(180deg,#fafafa,#eceef1);box-shadow:inset 0 0 0 .75px rgba(75,85,99,.35)}
+.stbar{display:flex;gap:6px;overflow-x:auto;padding:8px 14px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.stbar::-webkit-scrollbar{display:none}.stbar button{flex:none;height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--tx);font-size:13px;font-weight:700;cursor:pointer;letter-spacing:-.2px;transition:transform .12s}.stbar button:active{transform:scale(.95)}.stbar button.on{background:var(--lime);color:#0b0d10;border-color:var(--lime);box-shadow:0 0 0 3px rgba(212,245,60,.18)}.stbar button.on small{opacity:.7}.stbar button small{font-size:10px;font-weight:600;margin-left:4px;opacity:.55}.stbar button.add{border-style:dashed;color:var(--lime);background:transparent}
 </style>
 <style id="stxcss">
 .stx{margin:14px auto 6px;max-width:1000px;padding:6px;border-radius:16px;border:1px solid color-mix(in srgb,currentColor 12%,transparent);background:color-mix(in srgb,currentColor 3%,transparent);text-align:left;box-sizing:border-box;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -323,6 +324,7 @@ SFX.ready(function(){var q=B.querySelector('.skip');if(q)q.textContent='화면�
   <button type="button" class="hwb" id="hwbtn" title="어떻게 작동하는지 보기"><i>▶</i>작동기재</button><button id="tsnd" class="sndb" aria-pressed="true" title="BGM·효과음"></button>
   <div class="mon"><button id="mp" aria-label="이전 달">◀</button><b id="mlab"></b><button id="mn" aria-label="다음 달">▶</button><input type="hidden" id="mon"></div>
 </header>
+<nav class="stbar" id="stbar" aria-label="점포 선택"></nav>
 <div class="tools">
   <label class="rb pri" id="up" for="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>엑셀 올리기<input type="file" id="fi" accept=".xlsx,.xls" multiple hidden></label>
   <button class="rb" id="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>엑셀 다운로드</button>
@@ -516,7 +518,7 @@ SFX.ready(function(){var q=B.querySelector('.skip');if(q)q.textContent='화면�
 .tab i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:1px}
 </style>
 <nav class="tabs" id="tabs">
-  <button class="tab on" data-v="main"><i style="background:#ffff00"></i>이촌 손익</button>
+  <button class="tab on" data-v="main"><i style="background:#ffff00"></i><span id="tabnm">이촌</span> 손익</button>
   <button class="tab" data-v="ksb"><i style="background:#c6f432"></i>KSB1</button>
   <button class="tab" data-v="out"><i style="background:#f79646"></i>주문원장</button>
   <button class="tab" data-v="ref"><i style="background:#0070c0"></i>참고사항</button>
@@ -547,7 +549,9 @@ const p=(v,d=1)=>isFinite(v)?v.toFixed(d)+'%':'';
 const pp=v=>{if(!isFinite(v))return '';const s=Math.abs(v).toFixed(1);return v<-0.0001?'('+s+')':s};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mk=()=>$('#mon').value||'기본';
-const M=()=>{const k=mk();return S.m[k]=S.m[k]||{ov:{},py:{},note:{}}};
+/* 점포: ''=이촌(기본, 데이터봇 연결) · 그 외 점포는 '점포명~YYYY-MM' 키로 따로 저장 */
+const SID=()=>S.store||'';const dkey=()=>SID()?SID()+'~'+mk():mk();const SNAME=()=>SID()||'이촌';
+const M=()=>{const k=dkey();return S.m[k]=S.m[k]||{ov:{},py:{},note:{}}};
 const today=new Date();
 {const pm=new Date(today.getFullYear(),today.getMonth()-1,1);$('#mon').value=S.cur||`${pm.getFullYear()}-${String(pm.getMonth()+1).padStart(2,'0')}`}
 const shiftM=d=>{setTimeout(()=>{restoreFiles();render()},0);const [y,m]=$('#mon').value.split('-').map(Number);const t=new Date(y,m-1+d,1);$('#mon').value=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}`;S.cur=$('#mon').value;save();render();window.__plsync&&__plsync.watch()};
@@ -560,8 +564,8 @@ setTab(['main','ksb','out','ref','rep'].includes(S.tab)?S.tab:'main');
 /* 올린 엑셀은 이 기기에 월별로 보관 */
 let FS={};try{FS=JSON.parse(localStorage.getItem('plbot:files')||'{}')}catch(e){}
 const F=()=>FS;const persistF=()=>{window.__plsync&&setTimeout(()=>__plsync.dirty(),0);try{localStorage.setItem('plbot:files',JSON.stringify(FS))}catch(e){flash('저장 공간이 부족해 올린 파일은 이번에만 보여요')}};
-function restoreFiles(){const f=FS[mk()]||{};st.ksbRaw=f.ksb||null;st.ksbName=f.ksbName||'';st.ksb=f.ksb?CORE.ksb(f.ksb):null;st.outRaw=f.out||null;st.outName=f.outName||'';st.out=f.out?CORE.out(f.out):null;st.sikRaw=f.sik||null;st.sikName=f.sikName||'';st.sik=f.sik?CORE.sik(f.sik):null;
-  /* 다른 기기에서 올린 파일은 요약값만 연동 */ const c=(window.__plsync&&__plsync.cloud(mk()))||{};if(!st.ksb&&c.ksb){st.ksb=c.ksb;st.ksbName=(c.names||{}).ksb||''}if(!st.out&&c.out){st.out=c.out;st.outName=(c.names||{}).out||''}if(!st.sik&&c.sik){st.sik=c.sik;st.sikName=(c.names||{}).sik||''}}
+function restoreFiles(){const f=FS[dkey()]||{};st.ksbRaw=f.ksb||null;st.ksbName=f.ksbName||'';st.ksb=f.ksb?CORE.ksb(f.ksb):null;st.outRaw=f.out||null;st.outName=f.outName||'';st.out=f.out?CORE.out(f.out):null;st.sikRaw=f.sik||null;st.sikName=f.sikName||'';st.sik=f.sik?CORE.sik(f.sik):null;
+  /* 다른 기기에서 올린 파일은 요약값만 연동 */ const c=(window.__plsync&&__plsync.cloud(dkey()))||{};if(!st.ksb&&c.ksb){st.ksb=c.ksb;st.ksbName=(c.names||{}).ksb||''}if(!st.out&&c.out){st.out=c.out;st.outName=(c.names||{}).out||''}if(!st.sik&&c.sik){st.sik=c.sik;st.sikName=(c.names||{}).sik||''}}
 async function load(files){
   for(const file of files){
     try{
@@ -571,14 +575,14 @@ async function load(files){
       if(t==='ksb'){const K=['코스트 센터','CO 오브젝트이름','원가요소','원가요소이름','상계계정이름','리포트 통화 총계','회계연도','기간','전기일'];
         const raw=rows.map(r=>{const o={};K.forEach(k=>{let v=r[k];if(v instanceof Date)v=`${v.getFullYear()}-${String(v.getMonth()+1).padStart(2,'0')}-${String(v.getDate()).padStart(2,'0')}`;o[k]=v});return o});
         st.ksb=CORE.ksb(raw);st.ksbRaw=raw;st.ksbName=file.name;if(st.ksb.ym){$('#mon').value=st.ksb.ym;S.cur=st.ksb.ym}
-        F()[mk()]=Object.assign(F()[mk()]||{},{ksb:raw,ksbName:file.name});persistF()}
+        F()[dkey()]=Object.assign(F()[dkey()]||{},{ksb:raw,ksbName:file.name});persistF()}
       else if(t==='out'){const K=['자재유형','As-Is 유형','자재그룹1 내역','자재그룹2 내역','자재그룹3 내역','자재','자재 내역','판매수량','기본 단위','출하매출액','매출원가(표준)'];
         const raw=rows.filter(r=>r['자재']!==''&&r['자재']!=null).map(r=>{const o={};K.forEach(k=>o[k]=r[k]);return o});
-        st.out=CORE.out(raw);st.outRaw=raw;st.outName=file.name;F()[mk()]=Object.assign(F()[mk()]||{},{out:raw,outName:file.name});persistF()}
+        st.out=CORE.out(raw);st.outRaw=raw;st.outName=file.name;F()[dkey()]=Object.assign(F()[dkey()]||{},{out:raw,outName:file.name});persistF()}
       else if(t==='sik'){const K=['입고일자','상품코드','상품명','규격','대분류','재고 구분','출고수량','공급가액','세액','합계','협력업체명'];
         const raw=rows.filter(CORE.sikItem).map(r=>{const o={};K.forEach(k=>{let v=r[k];if(v instanceof Date)v=`${v.getFullYear()}-${String(v.getMonth()+1).padStart(2,'0')}-${String(v.getDate()).padStart(2,'0')}`;o[k]=v});return o});
         st.sik=CORE.sik(raw);st.sikRaw=raw;st.sikName=file.name;if(st.sik.ym){$('#mon').value=st.sik.ym;S.cur=st.sik.ym;save()}
-        F()[mk()]=Object.assign(F()[mk()]||{},{sik:raw,sikName:file.name});persistF();restoreFiles()}
+        F()[dkey()]=Object.assign(F()[dkey()]||{},{sik:raw,sikName:file.name});persistF();restoreFiles()}
       else st.bad=file.name;
     }catch(e){st.bad=file.name}
   }
@@ -588,10 +592,10 @@ $('#fi').onchange=e=>{load([...e.target.files]);e.target.value=''};
 document.body.addEventListener('dragover',e=>{e.preventDefault();$('#up').classList.add('drag')});
 document.body.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('#up').classList.remove('drag')});
 document.body.addEventListener('drop',e=>{e.preventDefault();$('#up').classList.remove('drag');load([...e.dataTransfer.files])});
-$('#clr').onclick=()=>{const k=mk();const [y,m]=k.split('-');if(!confirm(`${y}년 ${Number(m)}월 입력값과 올린 파일을 모두 지울까요?\n(지운 뒤에도 '↩ 되살리기'로 한 번 되돌릴 수 있어요)`))return;
+$('#clr').onclick=()=>{const k=dkey();const [y,m]=mk().split('-');if(!confirm(`${SNAME()} ${y}년 ${Number(m)}월 입력값과 올린 파일을 모두 지울까요?\n(지운 뒤에도 '↩ 되살리기'로 한 번 되돌릴 수 있어요)`))return;
   try{localStorage.setItem('plbot:undo',JSON.stringify({k,m:S.m[k]||null,f:FS[k]||null}))}catch(e){try{localStorage.setItem('plbot:undo',JSON.stringify({k,m:S.m[k]||null,f:null}))}catch(x){}}
   delete S.m[k];delete FS[k];persistF();restoreFiles();save();render()};
-const undoInfo=()=>{try{const u=JSON.parse(localStorage.getItem('plbot:undo')||'null');return u&&u.k===mk()?u:null}catch(e){return null}};
+const undoInfo=()=>{try{const u=JSON.parse(localStorage.getItem('plbot:undo')||'null');return u&&u.k===dkey()?u:null}catch(e){return null}};
 document.addEventListener('click',e=>{if(!e.target.closest('[data-act="undo"]'))return;const u=undoInfo();if(!u)return;if(u.m)S.m[u.k]=u.m;if(u.f){FS[u.k]=u.f;persistF()}try{localStorage.removeItem('plbot:undo')}catch(x){}save();restoreFiles();render();flash('지웠던 입력을 되살렸어요')});
 
 const NOTE={
@@ -627,9 +631,9 @@ const NMAP={'제조 지원':'mfgsup','감가상각비':'dep','지급수수료':'
 function plMonth(ym){const P=BOT.pl;if(!P)return null;const i=P.months.indexOf(ym);if(i<0)return null;const idx={};P.items.forEach((it,j)=>{if(!(it.name in idx))idx[it.name]=j});
   const o={};for(const [k,nm] of Object.entries(PLMAP))if(nm in idx)o[k]=(P.v[i][idx[nm]]||0)/1000;o.goods=(o.real||0)+(o.margin||0);return o}
 function prevYM(ym){const [y,m]=ym.split('-');return `${+y-1}-${m}`}
-function botPy(){return plMonth(prevYM(mk()))||{}}
+function botPy(){if(SID())return {};return plMonth(prevYM(mk()))||{}}
 function botCur(){
-  const o={},nt={};let bep=null;const pr=BOT.prog;
+  const o={},nt={};let bep=null;const pr=SID()?null:BOT.prog;
   if(pr&&pr.month===mk()){
     const w=(pr.weekly||[]).slice(-1)[0];
     if(w){Object.assign(o,{prog:w.sales,target:w.target,hq:w.hq,mrate:w.sales?w.margin/w.sales*100:0,sik:w.food,jik:w.direct,liq:w.liquor,inv0:w.inv_prev,inv1:w.inv_cur})}
@@ -638,7 +642,7 @@ function botCur(){
       for(const [lab,val] of F.rows||[]){if(FMAP[lab])o[FMAP[lab]]=val;else if(CORE.ETC.includes(lab))o['e:'+lab]=val}
       for(const [lab,tx] of Object.entries(F.notes||{})){const k=NMAP[lab]||(CORE.ETC.includes(lab)?'e:'+lab:null);if(k)nt[k]=tx}
       if(F.bep)bep=F.bep}
-  }else{const P=plMonth(mk());if(P){o.prog=P.sales;o['b:sales']=P.sales;o['b:real']=P.real;o['b:margin']=P.margin;
+  }else if(!SID()){const P=plMonth(mk());if(P){o.prog=P.sales;o['b:sales']=P.sales;o['b:real']=P.real;o['b:margin']=P.margin;
     for(const k of ['gisa','labor','mfgsup','supply','dep','rent','power','fee','int1','int2'])o[k]=P[k];
     for(const k of Object.keys(P))if(k.startsWith('e:'))o[k]=P[k];o.__pl=1}}
   return {o,nt,bep,prog:!!(pr&&pr.month===mk())};
@@ -749,13 +753,14 @@ const inp=(k,val,ov,pct)=>`<input class="yin ${n(ov[k])!==null?'ov':''}" data-ov
 
 function render(){
   {const [y,m]=mk().split('-');$('#mlab').textContent=`${y}년 ${Number(m)}월`}
+  {const t=$('#tabnm');if(t)t.textContent=SNAME()}renderStores();
   const {t,b,ov,cur}=compute(),py=pyv(),P=t.prog||NaN,Sl=b.sales||NaN;last={t,b,py};
   $('#files').innerHTML=`<button type="button" class="chip ${BOT.ok?'ok':''}" data-act="bot">데이터봇${BOT.ok?' ✓':' ↻'}</button> <button type="button" class="chip ${st.ksb?'ok':''}" data-act="up">KSB1 ${st.ksb?'✓ '+esc(st.ksb.ym):'＋ 올리기'}</button> <button type="button" class="chip ${st.out?'ok':''}" data-act="up">본사 주문원장 ${st.out?'✓':'＋ 올리기'}</button> <button type="button" class="chip ${st.sik?'ok':''}" data-act="up">식유통 주문원장 ${st.sik?'✓':'＋ 올리기'}</button>`+(st.bad?` <span class="chip">인식 못 함: ${esc(st.bad)}</span>`:'')+(window.__plsync?' '+__plsync.chip():'')+(undoInfo()?` <button type="button" class="chip" data-act="undo" style="background:#c0504d;color:#fff">↩ 지운 입력 되살리기</button>`:'');
 
   const r=x=>p(x/P*100);
   const Y=(k,val,pct)=>`<td class="y">${inp(k,val,ov,pct)}</td>`;
   $('#prog').innerHTML=
-   `<tr><th colspan="2">진행 매출 및 원가실적</th><th class="ic" style="width:86px">이촌</th><th style="width:86px;border-right:0"></th></tr>`+
+   `<tr><th colspan="2">진행 매출 및 원가실적</th><th class="ic" style="width:86px">${esc(SNAME())}</th><th style="width:86px;border-right:0"></th></tr>`+
    `<tr><td class="g" rowspan="3">진행매출</td><td class="lab">진행실적 (천)<span class="itag">점포입력</span></td>${Y('prog',t.prog)}<td></td></tr>`+
    `<tr><td class="lab">목표<span class="itag">점포입력</span></td>${Y('target',t.target)}<td></td></tr>`+
    `<tr><td class="lab">진행달성율</td><td class="num rb2">${t.target?p(t.prog/t.target*100):''}</td><td></td></tr>`+
@@ -771,7 +776,7 @@ function render(){
 
   const nt={...cur.nt,...M().note};
   let h=`<colgroup><col style="width:56px"><col style="width:90px"><col style="width:180px"><col style="width:84px"><col style="width:80px"><col style="width:270px"><col style="width:78px"><col style="width:86px"><col></colgroup>`+
-   `<tr><th class="big" colspan="3" rowspan="2">월 마감 예상</th><th class="ic dl" colspan="2" style="border-bottom:0">이촌</th><th class="dl" rowspan="2" style="font-size:14px">점포 특이사항 기입 (비용이월 등)</th><th class="yoy dl" colspan="2" style="border-bottom:0">전년대비<small>(전년동월실적이 있는 경우)</small></th><th class="sl" rowspan="2" style="font-size:15px">작성 시 참고사항</th></tr>`+
+   `<tr><th class="big" colspan="3" rowspan="2">월 마감 예상</th><th class="ic dl" colspan="2" style="border-bottom:0">${esc(SNAME())}</th><th class="dl" rowspan="2" style="font-size:14px">점포 특이사항 기입 (비용이월 등)</th><th class="yoy dl" colspan="2" style="border-bottom:0">전년대비<small>(전년동월실적이 있는 경우)</small></th><th class="sl" rowspan="2" style="font-size:15px">작성 시 참고사항</th></tr>`+
    `<tr><th class="dl" style="border-top:0">금액</th><th style="border-top:0">점유비(%)</th><th class="dl" style="border-top:0">금액</th><th style="border-top:0">점유비(%p)</th></tr>`;
   const refSpan={'b:real':2,'int1':2};const skipRef=new Set(['b:margin','int2']);
   const TAG={'b:target':'점포입력','b:sales':'점포입력','mfgsup':'송부금액 입력','dep':'평균치 입력','fee':'평균치 입력','e:제휴카드+HPC':'평균치 입력','int1':'평균치 입력','int2':'평균치 입력'};
@@ -830,11 +835,11 @@ function render(){
   const sgn=(x,d,u)=>isFinite(x)?(x<0?'(-)':'(+)')+Math.abs(x).toFixed(d)+u:'';
   const pc=(x,d=1)=>isFinite(x)?x.toFixed(d)+'%':'';
   const neg=(x,s)=>(x<0?'(-)':'')+s;
-  let PF=b.profit;{const F=BOT.prog&&BOT.prog.month===mk()&&BOT.prog.forecast;const row=F&&(F.rows||[]).find(x=>x[0]==='점포이익');if(row&&Math.abs(row[1]-PF)<2)PF=row[1]}/* 데이터봇 확정값과 반올림 차이만 나면 확정값 사용 */
+  let PF=b.profit;{const F=!SID()&&BOT.prog&&BOT.prog.month===mk()&&BOT.prog.forecast;const row=F&&(F.rows||[]).find(x=>x[0]==='점포이익');if(row&&Math.abs(row[1]-PF)<2)PF=row[1]}/* 데이터봇 확정값과 반올림 차이만 나면 확정값 사용 */
   const gR=b.goods/Sl*100,inv=t.inv1&&t.inv0?t.inv1-t.inv0:null,ov2=M().ov,lr=n(ov2.lossr),ld=n(ov2.lossd),lc=n(ov2.lossdc);
   for(const el of document.querySelectorAll('.lsi'))if(document.activeElement!==el){const x=ov2[el.dataset.ov];el.value=x==null?'':x}
   $('#rep').value=
-`[PC이촌점] ${mon}월 가마감 보고
+`[PC${SNAME()}점] ${mon}월 가마감 보고
 
 1. 목표 : ${b.target?cm(b.target):''} 천
 2. 실적 : ${b.sales?cm(b.sales):''} 천
@@ -889,10 +894,10 @@ $('#tsv').onclick=async()=>{const t=outRows().map(r=>r.join('\t')).join('\n');tr
 $('#dl').onclick=async()=>{
   const wb=XLSX.utils.book_new(),{t}=last;
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(outRows()),'월마감 예상');
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['진행 매출 및 원가실적','이촌'],['진행실적',t.prog],['목표',t.target],['제상품 원가',Math.round(t.goodsTop)],['본사출하',Math.round(t.hq)],['출하마진',Math.round(t.mtop)],['출하마진율(%)',t.mrate],['식유통',t.sik],['직사입',Math.round(t.jik)],['주류(와인외)',t.liq],['전월 재고',t.inv0],['당월 재고',t.inv1],['재고차이',t.invd]]),'진행');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['진행 매출 및 원가실적',SNAME()],['진행실적',t.prog],['목표',t.target],['제상품 원가',Math.round(t.goodsTop)],['본사출하',Math.round(t.hq)],['출하마진',Math.round(t.mtop)],['출하마진율(%)',t.mrate],['식유통',t.sik],['직사입',Math.round(t.jik)],['주류(와인외)',t.liq],['전월 재고',t.inv0],['당월 재고',t.inv1],['재고차이',t.invd]]),'진행');
   if(st.ksb)XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['KSB 계정','항목','금액(천원)']].concat(st.ksb.acc.map(a=>[a.name,a.line+(a.sub?' · '+a.sub:''),Math.round(a.amt/1000)]))),'KSB 계정정리');
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet($('#rep').value.split('\n').map(l=>[l])),'가마감 보고');
-  const name=`이촌 손익 ${mk().replace('-','')}.xlsx`;
+  const name=`${SNAME()} 손익 ${mk().replace('-','')}.xlsx`;
   try{
     if(window.claude){const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:name,data:new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})])});flash('엑셀을 저장했어요.');return}}
     XLSX.writeFile(wb,name);flash('엑셀을 저장했어요.');window.__SFX2&&__SFX2.stamp();
@@ -1055,6 +1060,21 @@ $('#files').addEventListener('click',e=>{const b=e.target.closest('[data-act]');
     hp.hidden=!hp.hidden})})();
 
 
+/* ---------- 점포 선택 · 추가 ---------- */
+const normStore=x=>String(x||'').trim().replace(/^PC\s*/i,'').replace(/점$/,'').replace(/[~\/\\#?%]/g,'').trim().slice(0,12);
+function renderStores(){const el=$('#stbar');if(!el)return;const L=S.stores||[],cur=SID();
+  el.innerHTML=[['','이촌'],...L.map(x=>[x,x])].map(([id,nm])=>`<button type="button" data-st="${esc(id)}" class="${id===cur?'on':''}">${esc(nm)}${id===''?'<small>기본</small>':''}</button>`).join('')+`<button type="button" class="add" data-st-add>＋ 점포 추가</button>`}
+function setStore(id){if((S.store||'')===id)return;S.store=id;save();restoreFiles();render();window.__plsync&&__plsync.watch();
+  const b=document.querySelector('#stbar .on');b&&b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})}
+function storesChanged(){S.storesT=Date.now();save();renderStores();window.__plsync&&__plsync.pushStores()}
+$('#stbar').addEventListener('click',e=>{
+  if(e.target.closest('[data-st-add]')){const v=normStore(prompt('추가할 점포 이름을 입력하세요 (예: 강남)'));if(!v)return;
+    if(v==='이촌'||(S.stores||[]).includes(v)){setStore(v==='이촌'?'':v);return}
+    S.stores=[...(S.stores||[]),v];storesChanged();setStore(v);flash(`PC${v}점을 추가했어요 · 전년 실적은 왼쪽 표에 직접 넣거나 붙여넣기 해 주세요`);return}
+  const b=e.target.closest('[data-st]');if(!b)return;const id=b.dataset.st;
+  if(id&&id===SID()){if(confirm(`PC${id}점을 점포 목록에서 뺄까요?\n(입력해 둔 값은 지워지지 않아요. 다시 추가하면 그대로 나와요)`)){S.stores=(S.stores||[]).filter(x=>x!==id);storesChanged();setStore('')}return}
+  setStore(id)});
+
 /* ---------- PC·모바일 연동 (스케쥴봇 Firebase · plbot/{월}) ----------
    · 입력값(노란 칸·전년·메모)과 올린 파일의 '요약값'만 올림 — 원본 엑셀(급여·거래처 줄)은 올리지 않음
    · 쓰기는 비밀번호(2362)를 넣은 기기만, 읽기는 누구나 (손익 숫자는 데이터봇과 같은 공개 수준)
@@ -1076,7 +1096,7 @@ window.__plsync=(function(){
     return `<button type="button" class="chip" data-act="sync" style="${T[1]?'background:'+T[1]+';color:#fff':''}">${T[0]}</button>`}
   function setState(s){state=s;draw()}
   function backup(){try{localStorage.setItem('plbot:bak',JSON.stringify({t:Date.now(),m:S.m}))}catch(e){}}
-  function dirty(){if(applying)return;const k=mk();const s=sig(k);if(H[k]===undefined){H[k]=s;return}if(H[k]===s)return;H[k]=s;LT[k]=Date.now();keep();queue(k)}
+  function dirty(){if(applying)return;const k=dkey();const s=sig(k);if(H[k]===undefined){H[k]=s;return}if(H[k]===s)return;H[k]=s;LT[k]=Date.now();keep();queue(k)}
   function queue(k){pend.add(k);clearTimeout(tmr);tmr=setTimeout(flush,1200)}
   async function flush(){if(!db)return;if(!user){if(pend.size)setState('lock');return}
     const ks=[...pend];pend.clear();setState('up');
@@ -1086,30 +1106,36 @@ window.__plsync=(function(){
   function apply(k,d){backup();applying=true;
     if(d.m)S.m[k]=d.m;else delete S.m[k];
     CL[k]={ksb:d.ksb||null,out:d.out||null,sik:d.sik||null,names:d.names||{}};
-    LT[k]=RT[k]=d.t;keep();save();applying=false;H[k]=sig(k);if(k===mk()){restoreFiles();render()}}
+    LT[k]=RT[k]=d.t;keep();save();applying=false;H[k]=sig(k);if(k===dkey()){restoreFiles();render()}}
   function merge(k,d){backup();applying=true;const L=mData(k)||{ov:{},py:{},note:{}},R=d.m||{ov:{},py:{},note:{}};
     S.m[k]={ov:Object.assign({},R.ov,L.ov),py:Object.assign({},R.py,L.py),note:Object.assign({},R.note,L.note)};
-    CL[k]={ksb:d.ksb||null,out:d.out||null,sik:d.sik||null,names:d.names||{}};save();applying=false;LT[k]=Date.now();H[k]=sig(k);keep();queue(k);if(k===mk()){restoreFiles();render()}}
+    CL[k]={ksb:d.ksb||null,out:d.out||null,sik:d.sik||null,names:d.names||{}};save();applying=false;LT[k]=Date.now();H[k]=sig(k);keep();queue(k);if(k===dkey()){restoreFiles();render()}}
   function onDoc(k,snap){
     if(!snap.exists){if(has(k)&&(LT[k]||0)>=(RT[k]||0)){if(!LT[k]){LT[k]=Date.now();keep()}queue(k)}return}
     if(snap.metadata&&snap.metadata.hasPendingWrites)return;const d=snap.data(),rt=RT[k]||0,lt=LT[k]||0;if(d.by===DEV&&(d.t===rt||d.t===lt))return;
     if(d.t<=rt){if(lt>rt)queue(k);return}
     const local=lt>rt||(!rt&&has(k)); /* 이 기기에 아직 안 올린 값 */
     if(local)merge(k,d);else apply(k,d)}
-  function watch(){const k=mk();if(H[k]===undefined)H[k]=sig(k);if(!db)return;if(watching===k)return;watching=k;if(unsub)unsub();
+  function watch(){const k=dkey();if(H[k]===undefined)H[k]=sig(k);if(!db)return;if(watching===k)return;watching=k;if(unsub)unsub();
     unsub=db.collection('plbot').doc(k).onSnapshot(s=>onDoc(k,s),()=>setState('err'))}
-  async function syncAll(){if(!db)return;const ks=new Set([...Object.keys(S.m||{}),...Object.keys(FS||{})].filter(k=>/^\d{4}-\d{2}$/.test(k)));
-    for(const k of ks){if(k===mk())continue;try{const s=await db.collection('plbot').doc(k).get();onDoc(k,s)}catch(e){}}}
+  async function syncAll(){if(!db)return;const ks=new Set([...Object.keys(S.m||{}),...Object.keys(FS||{})].filter(k=>/(^|~)\d{4}-\d{2}$/.test(k)));
+    for(const k of ks){if(k===dkey())continue;try{const s=await db.collection('plbot').doc(k).get();onDoc(k,s)}catch(e){}}}
   async function signIn(pw){try{await ready;if(!auth)return;if(auth.currentUser)return;await auth.signInWithEmailAndPassword('admin@ichon-schedule.app','ichon-'+pw)}catch(e){setState('err');try{flash('연동 로그인 실패: 스케쥴봇 관리자 비밀번호와 같은지 확인해 주세요')}catch(x){}}}
-  function tap(){if(state==='lock'||!user){askPw(()=>{})}else{[...Object.keys(S.m||{})].forEach(k=>{if((LT[k]||0)>(RT[k]||0))pend.add(k)});pend.add(mk());flush()}}
+  function tap(){if(state==='lock'||!user){askPw(()=>{})}else{[...Object.keys(S.m||{})].forEach(k=>{if((LT[k]||0)>(RT[k]||0))pend.add(k)});pend.add(dkey());flush()}}
   const ready=(async()=>{for(let i=0;i<100&&!(window.__ptrack&&__ptrack.ready);i++)await new Promise(r=>setTimeout(r,100));
     const P=window.__ptrack;if(!P)throw 0;DEV=P.dev||'';db=await P.ready;
     if(!firebase.auth)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
     auth=firebase.app('ptrack').auth();
-    auth.onAuthStateChanged(u=>{user=u&&u.email==='admin@ichon-schedule.app'?u:null;if(user){setState('ok');syncAll();queue(mk())}else setState(pend.size?'lock':'lock')});
-    for(const k of Object.keys(S.m||{}))H[k]=sig(k);H[mk()]=sig(mk());watch()})();
+    auth.onAuthStateChanged(u=>{user=u&&u.email==='admin@ichon-schedule.app'?u:null;if(user){setState('ok');syncAll();queue(dkey())}else setState(pend.size?'lock':'lock')});
+    for(const k of Object.keys(S.m||{}))H[k]=sig(k);H[dkey()]=sig(dkey());watch()})();
   ready.catch(()=>setState('err'));
-  return {dirty,watch,signIn,tap,chip,cloud:k=>CL[k]||null};
+  let stPend=false;
+  async function pushStores(){if(!db||!user){stPend=true;return}try{await db.collection('plbot').doc('_stores').set({list:S.stores||[],t:S.storesT||Date.now()});stPend=false}catch(e){stPend=true}}
+  ready.then(()=>{db.collection('plbot').doc('_stores').onSnapshot(s=>{if(s.metadata&&s.metadata.hasPendingWrites)return;if(!s.exists){if((S.stores||[]).length)pushStores();return}
+      const d=s.data();if((d.t||0)>(S.storesT||0)){S.stores=d.list||[];S.storesT=d.t;if(S.store&&!S.stores.includes(S.store))S.store='';try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}restoreFiles();render();watch()}
+      else if((d.t||0)<(S.storesT||0))pushStores()},()=>{});
+    auth.onAuthStateChanged(u=>{if(u&&stPend)pushStores()})}).catch(()=>{});
+  return {dirty,watch,signIn,tap,chip,pushStores,cloud:k=>CL[k]||null};
 })();
 
 restoreFiles();
