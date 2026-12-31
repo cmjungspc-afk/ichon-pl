@@ -510,7 +510,7 @@ SFX.ready(function(){var q=B.querySelector('.skip');if(q)q.textContent='화면�
 <nav class="tabs" id="tabs">
   <button class="tab on" data-v="main"><i style="background:#ffff00"></i>이촌 손익</button>
   <button class="tab" data-v="ksb"><i style="background:#c6f432"></i>KSB1</button>
-  <button class="tab" data-v="out"><i style="background:#f79646"></i>제품매출원가</button>
+  <button class="tab" data-v="out"><i style="background:#f79646"></i>주문원장</button>
   <button class="tab" data-v="ref"><i style="background:#0070c0"></i>참고사항</button>
   <button class="tab" data-v="rep"><i style="background:#00b050"></i>가마감 보고</button>
   <button class="tab" data-v="stat"><i style="background:#ff6b8b"></i>접속 로그</button>
@@ -549,7 +549,7 @@ setTab(['main','ksb','out','ref','rep'].includes(S.tab)?S.tab:'main');
 /* 올린 엑셀은 이 기기에 월별로 보관 */
 let FS={};try{FS=JSON.parse(localStorage.getItem('plbot:files')||'{}')}catch(e){}
 const F=()=>FS;const persistF=()=>{try{localStorage.setItem('plbot:files',JSON.stringify(FS))}catch(e){flash('저장 공간이 부족해 올린 파일은 이번에만 보여요')}};
-function restoreFiles(){const f=FS[mk()]||{};st.ksbRaw=f.ksb||null;st.ksbName=f.ksbName||'';st.ksb=f.ksb?CORE.ksb(f.ksb):null;st.outRaw=f.out||null;st.outName=f.outName||'';st.out=f.out?CORE.out(f.out):null}
+function restoreFiles(){const f=FS[mk()]||{};st.ksbRaw=f.ksb||null;st.ksbName=f.ksbName||'';st.ksb=f.ksb?CORE.ksb(f.ksb):null;st.outRaw=f.out||null;st.outName=f.outName||'';st.out=f.out?CORE.out(f.out):null;st.sikRaw=f.sik||null;st.sikName=f.sikName||'';st.sik=f.sik?CORE.sik(f.sik):null}
 async function load(files){
   for(const file of files){
     try{
@@ -563,10 +563,14 @@ async function load(files){
       else if(t==='out'){const K=['자재유형','As-Is 유형','자재그룹1 내역','자재그룹2 내역','자재그룹3 내역','자재','자재 내역','판매수량','기본 단위','출하매출액','매출원가(표준)'];
         const raw=rows.filter(r=>r['자재']!==''&&r['자재']!=null).map(r=>{const o={};K.forEach(k=>o[k]=r[k]);return o});
         st.out=CORE.out(raw);st.outRaw=raw;st.outName=file.name;F()[mk()]=Object.assign(F()[mk()]||{},{out:raw,outName:file.name});persistF()}
+      else if(t==='sik'){const K=['입고일자','상품코드','상품명','규격','대분류','재고 구분','출고수량','공급가액','세액','합계','협력업체명'];
+        const raw=rows.filter(CORE.sikItem).map(r=>{const o={};K.forEach(k=>{let v=r[k];if(v instanceof Date)v=`${v.getFullYear()}-${String(v.getMonth()+1).padStart(2,'0')}-${String(v.getDate()).padStart(2,'0')}`;o[k]=v});return o});
+        st.sik=CORE.sik(raw);st.sikRaw=raw;st.sikName=file.name;if(st.sik.ym){$('#mon').value=st.sik.ym;S.cur=st.sik.ym;save()}
+        F()[mk()]=Object.assign(F()[mk()]||{},{sik:raw,sikName:file.name});persistF();restoreFiles()}
       else st.bad=file.name;
     }catch(e){st.bad=file.name}
   }
-  render();if(st.ksb||st.out)window.__SFX2&&(SFX2.receipt(),setTimeout(()=>SFX2.kaching(),450));
+  render();if(st.ksb||st.out||st.sik)window.__SFX2&&(SFX2.receipt(),setTimeout(()=>SFX2.kaching(),450));
 }
 $('#fi').onchange=e=>{load([...e.target.files]);e.target.value=''};
 document.body.addEventListener('dragover',e=>{e.preventDefault();$('#up').classList.add('drag')});
@@ -650,7 +654,7 @@ async function loadBot(){
 let WARN='';
 
 /* ---------- 올린 엑셀 보기 ---------- */
-const RV={kq:'',kmode:'acc',kopen:{},oq:'',omode:'grp',oopen:{}};
+const RV={sopen:{},kq:'',kmode:'acc',kopen:{},oq:'',omode:'grp',oopen:{}};
 const won=v=>{const r=Math.round(+v||0);return r<0?'('+Math.abs(r).toLocaleString('ko-KR')+')':r.toLocaleString('ko-KR')};
 const LNK={gisa:'매출원가-제조기사',jik:'직사입',hqk:'본사출하(KSB)',loss:'폐기·실사',labor:'인건비',supply:'소모품비',dep:'감가상각비',rent:'임차료',power:'전력비',fee:'지급수수료',etc:'기타'};
 function emptyBox(name){return `<div class="empty">${name} 파일이 아직 없어요.<br>${esc(String(mk()).replace('-','년 '))}월 파일을 올리면 여기서 볼 수 있어요.<br><button class="up2" data-act="up">＋ ${name} 올리기</button></div>`}
@@ -672,10 +676,10 @@ function renderRaw(){
     kv.innerHTML=h}
   /* 제품매출원가 */
   const ov2=$('#outv');
-  if(!st.outRaw){ov2.innerHTML='<h3>제품매출원가</h3>'+emptyBox('제품매출원가')}
+  if(!st.outRaw){ov2.innerHTML='<h3>본사 주문원장 (제품매출원가)</h3>'+emptyBox('본사 주문원장')}
   else{const q=RV.oq.trim();const rows=st.outRaw.filter(r=>!q||JSON.stringify(r).includes(q));
     const isIt=r=>r['자재']!==undefined&&r['자재']!==null&&r['자재']!=='',S1=rows.filter(isIt).reduce((a,r)=>a+(+r['출하매출액']||0),0),S2=rows.filter(isIt).reduce((a,r)=>a+(+r['매출원가(표준)']||0),0);
-    let h=`<h3>제품매출원가</h3><div class="sub">${esc(st.outName)} · ${st.outRaw.length}개 품목 · 금액 단위 원 · 출하마진 = 매출원가(표준) − 출하매출액<br><b style="color:#c0504d">As-Is 유형 소모·장비는 원가에서 빼고 소모품비로 들어가요</b></div>
+    let h=`<h3>본사 주문원장 (제품매출원가)</h3><div class="sub">${esc(st.outName)} · ${st.outRaw.length}개 품목 · 금액 단위 원 · 출하마진 = 매출원가(표준) − 출하매출액<br><b style="color:#c0504d">As-Is 유형 소모·장비는 원가에서 빼고 소모품비로 들어가요</b></div>
     <div class="bar2"><input class="q" id="oq" placeholder="검색 (품목·그룹)" value="${esc(RV.oq)}"><span class="seg"><button data-om="grp" class="${RV.omode==='grp'?'on':''}">그룹별</button><button data-om="all" class="${RV.omode==='all'?'on':''}">전체 품목</button></span></div>`;
     const rate=(a,b)=>a?(b/a*100).toFixed(1)+'%':'';
     if(RV.omode==='grp'){const g={};for(const r of rows){const k=(r['자재유형']||'')+' · '+(r['자재그룹1 내역']||'')+(CORE.isSup(r)?' · '+r['As-Is 유형']+' → 소모품비':'');(g[k]=g[k]||{rows:[],s:0,c:0}).rows.push(r);g[k].s+=+r['출하매출액']||0;g[k].c+=+r['매출원가(표준)']||0}
@@ -686,9 +690,22 @@ function renderRaw(){
       h+=`<tr class="tot"><td colspan="2">합계</td><td class="num">${won(S1)}</td><td class="num">${won(S2)}</td><td class="num">${rate(S1,S2)}</td><td class="num">${won(S2-S1)}</td></tr>`+(()=>{const sr=rows.filter(r=>isIt(r)&&CORE.isSup(r)),u=sr.reduce((a,r)=>a+(+r['매출원가(표준)']||0),0);return sr.length?`<tr class="tot" style="color:#c0504d"><td colspan="3">ⓐ 소모·장비 → 소모품비</td><td class="num">${won(u)}</td><td colspan="2"></td></tr><tr class="tot"><td colspan="3">본사출하 원가 반영 (소모·장비 제외)</td><td class="num">${won(S2-u)}</td><td colspan="2"></td></tr>`:''})()+`</table>`}
     else{h+=`<table><tr><th>자재</th><th>자재 내역</th><th>자재그룹1</th><th>판매수량</th><th>출하매출액</th><th>매출원가(표준)</th><th>원가율</th></tr>`+rows.slice().sort((a,b)=>(+b['출하매출액']||0)-(+a['출하매출액']||0)).map(r=>`<tr><td>${esc(r['자재'])}</td><td>${esc(r['자재 내역'])}</td><td>${esc(r['자재그룹1 내역']||'')}</td><td class="num">${esc(r['판매수량'])}</td><td class="num">${won(r['출하매출액'])}</td><td class="num">${won(r['매출원가(표준)'])}</td><td class="num">${rate(+r['출하매출액'],+r['매출원가(표준)'])}</td></tr>`).join('')+`<tr class="tot"><td colspan="4">합계</td><td class="num">${won(S1)}</td><td class="num">${won(S2)}</td><td class="num">${rate(S1,S2)}</td></tr></table>`}
     ov2.innerHTML=h}
+  /* 식유통 주문원장 */
+  {let h2='';
+   if(!st.sikRaw)h2='<h3 style="margin-top:26px">식유통 주문원장</h3>'+emptyBox('식유통 주문원장');
+   else{const q=RV.oq.trim();const rows=st.sikRaw.filter(r=>!q||JSON.stringify(r).includes(q));
+     const g={};let T=0,U=0;for(const r of rows){const k=String(r['대분류']||'기타');(g[k]=g[k]||{rows:[],s:0}).rows.push(r);const a=+r['공급가액']||0;g[k].s+=a;T+=a;if(CORE.sikSup(r))U+=a}
+     h2=`<h3 style="margin-top:26px">식유통 주문원장${st.sik.ym?' · '+esc(st.sik.ym):''}</h3><div class="sub">${esc(st.sikName)} · ${st.sikRaw.length}건 · 공급가액(원, 부가세 제외)<br><b style="color:#c0504d">대분류 비식품은 원가에서 빼고 소모품비로 들어가요</b></div>
+     <table><tr><th>대분류</th><th>건수</th><th>공급가액</th><th>반영</th></tr>`;
+     for(const [k,x] of Object.entries(g).sort((a,b)=>b[1].s-a[1].s)){const op=RV.sopen[k],sup=k==='비식품';
+       h2+=`<tr class="gr ${op?'op':''}" data-sg="${esc(k)}"><td>${esc(k)}</td><td class="num">${x.rows.length}</td><td class="num">${won(x.s)}</td><td style="${sup?'color:#c0504d;font-weight:700':''}">${sup?'소모품비':'식유통'}</td></tr>`;
+       if(op)for(const r of x.rows.slice().sort((a,b)=>String(a['입고일자']).localeCompare(String(b['입고일자']))))h2+=`<tr><td style="padding-left:24px">${esc(r['상품명'])} <span style="color:#999">${esc(r['입고일자']||'')}</span></td><td class="num">${esc(r['출고수량'])}</td><td class="num">${won(r['공급가액'])}</td><td style="color:#888">${esc(r['협력업체명']||'')}</td></tr>`}
+     h2+=`<tr class="tot"><td colspan="2">합계</td><td class="num">${won(T)}</td><td></td></tr>`+(U?`<tr class="tot" style="color:#c0504d"><td colspan="2">ⓑ 비식품 → 소모품비</td><td class="num">${won(U)}</td><td></td></tr>`:'')+`<tr class="tot"><td colspan="2">식유통 원가 반영 (비식품 제외)</td><td class="num">${won(T-U)}</td><td></td></tr></table>`}
+   ov2.insertAdjacentHTML('beforeend',h2)}
 }
 document.addEventListener('click',e=>{const t=e.target;
   const kg=t.closest('[data-kg]');if(kg){RV.kopen[kg.dataset.kg]=!RV.kopen[kg.dataset.kg];renderRaw();return}
+  const sg=t.closest('[data-sg]');if(sg){RV.sopen[sg.dataset.sg]=!RV.sopen[sg.dataset.sg];renderRaw();return}
   const og=t.closest('[data-og]');if(og){RV.oopen[og.dataset.og]=!RV.oopen[og.dataset.og];renderRaw();return}
   const km=t.closest('[data-km]');if(km){RV.kmode=km.dataset.km;renderRaw();return}
   const om=t.closest('[data-om]');if(om){RV.omode=om.dataset.om;renderRaw();return}
@@ -698,11 +715,13 @@ let qT;document.addEventListener('input',e=>{if(e.target.id==='kq'||e.target.id=
 let rq=0;const later=()=>{if(rq)return;rq=setTimeout(()=>{rq=0;render()},0)};
 let last=null;
 function compute(){
-  const auto=CORE.auto(st.ksb,st.out),ov=M().ov,cur=botCur();
+  const auto=CORE.auto(st.ksb,st.out,st.sik),ov=M().ov,cur=botCur();
   const has=k=>cur.o[k]!==undefined&&cur.o[k]!==null;
   /* 우선순위: 직접 입력 > 데이터봇 진행 > 올린 파일 > 데이터봇 손익 — 단 주문원장을 올리면 본사출하·실금액은 파일 기준, 소모·장비는 소모품비에 더함 */
   const v0=(k,d)=>{const o=n(ov[k]);if(o!==null)return o;
-    if(st.out){if(k==='hq'&&auto.hq!==undefined)return auto.hq;if(k==='b:real'&&d!==undefined)return d}
+    if(st.out){if(k==='hq'&&auto.hq!==undefined)return auto.hq}
+    if(st.sik&&k==='sik'&&auto.sik!==undefined)return auto.sik;
+    if((st.out||st.sik)&&k==='b:real'&&d!==undefined)return d;
     if(cur.prog&&has(k))return cur.o[k];if(auto[k]!==undefined)return auto[k];if(has(k))return cur.o[k];return d??0};
   const v=(k,d)=>k==='supply'&&n(ov.supply)===null?v0(k,d)+(auto.__sup||0):v0(k,d);
   const {t,b}=CORE.calc(v,etcNames());
@@ -714,7 +733,7 @@ const inp=(k,val,ov,pct)=>`<input class="yin ${n(ov[k])!==null?'ov':''}" data-ov
 function render(){
   {const [y,m]=mk().split('-');$('#mlab').textContent=`${y}년 ${Number(m)}월`}
   const {t,b,ov,cur}=compute(),py=pyv(),P=t.prog||NaN,Sl=b.sales||NaN;last={t,b,py};
-  $('#files').innerHTML=`<button type="button" class="chip ${BOT.ok?'ok':''}" data-act="bot">데이터봇${BOT.ok?' ✓':' ↻'}</button> <button type="button" class="chip ${st.ksb?'ok':''}" data-act="up">KSB1 ${st.ksb?'✓ '+esc(st.ksb.ym):'＋ 올리기'}</button> <button type="button" class="chip ${st.out?'ok':''}" data-act="up">제품매출원가 ${st.out?'✓':'＋ 올리기'}</button>`+(st.bad?` <span class="chip">인식 못 함: ${esc(st.bad)}</span>`:'');
+  $('#files').innerHTML=`<button type="button" class="chip ${BOT.ok?'ok':''}" data-act="bot">데이터봇${BOT.ok?' ✓':' ↻'}</button> <button type="button" class="chip ${st.ksb?'ok':''}" data-act="up">KSB1 ${st.ksb?'✓ '+esc(st.ksb.ym):'＋ 올리기'}</button> <button type="button" class="chip ${st.out?'ok':''}" data-act="up">본사 주문원장 ${st.out?'✓':'＋ 올리기'}</button> <button type="button" class="chip ${st.sik?'ok':''}" data-act="up">식유통 주문원장 ${st.sik?'✓':'＋ 올리기'}</button>`+(st.bad?` <span class="chip">인식 못 함: ${esc(st.bad)}</span>`:'');
 
   const r=x=>p(x/P*100);
   const Y=(k,val,pct)=>`<td class="y">${inp(k,val,ov,pct)}</td>`;
@@ -778,7 +797,8 @@ function render(){
   if(st.ksb){
     const groups={};for(const a of st.ksb.acc){const g=LN[a.line]+(a.sub?'-'+a.sub:'');(groups[g]=groups[g]||[]).push(a)}
     let mh='<tr><th>손익계정</th><th>KSB 계정</th><th>금액</th></tr>';
-    if(st.out&&st.out.supN)(groups[LN.supply]=groups[LN.supply]||[]).push({name:'주문원장 소모·장비 ('+st.out.supN+'품목)',amt:st.out.sup*1000});
+    if(st.out&&st.out.supN)(groups[LN.supply]=groups[LN.supply]||[]).push({name:'본사 주문원장 소모·장비 ('+st.out.supN+'품목)',amt:st.out.sup*1000});
+    if(st.sik&&st.sik.supN)(groups[LN.supply]=groups[LN.supply]||[]).push({name:'식유통 주문원장 비식품 ('+st.sik.supN+'건)',amt:st.sik.sup*1000});
     for(const [g,arr] of Object.entries(groups).sort()){arr.forEach((a,i)=>{mh+=`<tr>${i===0?`<td class="acc" rowspan="${arr.length}">${esc(g)}<br><b>${f(arr.reduce((s,x)=>s+x.amt,0)/1000)}</b></td>`:''}<td>${esc(a.name)}</td><td class="num">${f(a.amt/1000)}</td></tr>`})}
     $('#map').innerHTML=mh;
   }else $('#map').innerHTML='<tr><td style="color:#888">KSB1 파일을 올리면 계정별로 정리돼요</td></tr>';

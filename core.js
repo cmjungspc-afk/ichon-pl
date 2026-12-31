@@ -30,7 +30,7 @@ const CORE = {
     if(/^물류비/.test(name)) return ['etc','물류비'];
     return ['etc',name.split('-')[0]];
   },
-  detect(rows){ const h=rows[0]?Object.keys(rows[0]):[]; if(h.includes('원가요소이름')) return 'ksb'; if(h.includes('출하매출액')) return 'out'; return null; },
+  detect(rows){ const h=rows[0]?Object.keys(rows[0]):[]; if(h.includes('원가요소이름')) return 'ksb'; if(h.includes('입고일자')&&h.includes('공급가액')&&h.includes('대분류')) return 'sik'; if(h.includes('출하매출액')) return 'out'; return null; },
   ksb(rows){
     const acc={}, sums={}, etc={}; let ym='';
     for(const r of rows){
@@ -45,6 +45,17 @@ const CORE = {
     }
     return {acc:Object.values(acc),sums,etc,ym};
   },
+  /* 식유통 주문원장(매출처용): 공급가액 합계, 대분류 '비식품'은 소모품비로 */
+  sikItem(r){ return r['상품코드']!==undefined&&r['상품코드']!==''&&r['상품코드']!==null&&String(r['입고일자']||'')!=='총계'; },
+  sikSup(r){ return String(r['대분류']||'').trim()==='비식품'; },
+  sik(rows){
+    let f=0,u=0,n=0,un=0; const ymc={};
+    for(const r of rows){ if(!CORE.sikItem(r)) continue; const a=Number(r['공급가액'])||0; n++;
+      if(CORE.sikSup(r)){u+=a;un++} else f+=a;
+      const m=String(r['입고일자']||'').match(/^(\d{4})[-.\/](\d{1,2})/); if(m){const k=m[1]+'-'+m[2].padStart(2,'0'); ymc[k]=(ymc[k]||0)+1} }
+    const ym=Object.entries(ymc).sort((a,b)=>b[1]-a[1])[0]?.[0]||'';
+    return {food:f/1000,sup:u/1000,n,supN:un,ym};
+  },
   isSup(r){ return /^(소모품?|장비)$/.test(String(r['As-Is 유형']||'').trim()); }, /* As-Is 유형 소모·장비만 */
   out(rows){
     let s=0,c=0,n=0,u=0,un=0;
@@ -53,9 +64,10 @@ const CORE = {
     return {sales:s/1000,std:c/1000,n,sup:u/1000,supN:un};
   },
   // 파일에서 나오는 자동값 (천원)
-  auto(ksb,out){
+  auto(ksb,out,sik){
     const a={};
     if(out){ a.hq=out.std-(out.sup||0); /* 본사출하 = 상품·원료·재료·제품 (소모·장비 제외) */ a.__sup=out.sup||0; /* 소모·장비 → 소모품비에 더함 */ }
+    if(sik){ a.sik=sik.food; a.__sup=(a.__sup||0)+(sik.sup||0); /* 식유통 비식품 → 소모품비 */ }
     if(ksb){ const k=t=>ksb.sums[t]||0;
       a.jik=k('jik'); a.gisa=k('gisa'); a.labor=k('labor'); a.supply=k('supply');
       a.dep=k('dep'); a.rent=k('rent'); a.power=k('power'); a.fee=k('fee');
