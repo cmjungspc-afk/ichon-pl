@@ -45,7 +45,7 @@ const CORE = {
     }
     return {acc:Object.values(acc),sums,etc,ym};
   },
-  isSup(r){ return /^(소모|장비)$/.test(String(r['자재그룹1 내역']||'').trim()); },
+  isSup(r){ return /^(소모품?|장비)$/.test(String(r['As-Is 유형']||'').trim()); }, /* As-Is 유형 소모·장비만 */
   out(rows){
     let s=0,c=0,n=0,u=0,un=0;
     for(const r of rows){ if(r['자재']===undefined||r['자재']===''||r['자재']===null) continue; const cc=Number(r['매출원가(표준)'])||0; s+=Number(r['출하매출액'])||0; c+=cc; n++;
