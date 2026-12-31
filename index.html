@@ -700,7 +700,11 @@ let last=null;
 function compute(){
   const auto=CORE.auto(st.ksb,st.out),ov=M().ov,cur=botCur();
   const has=k=>cur.o[k]!==undefined&&cur.o[k]!==null;
-  const v=(k,d)=>{const o=n(ov[k]);if(o!==null)return o;if(cur.prog&&has(k))return cur.o[k];if(auto[k]!==undefined)return auto[k];if(has(k))return cur.o[k];return d??0};
+  /* 우선순위: 직접 입력 > 데이터봇 진행 > 올린 파일 > 데이터봇 손익 — 단 주문원장을 올리면 본사출하·실금액은 파일 기준, 소모·장비는 소모품비에 더함 */
+  const v0=(k,d)=>{const o=n(ov[k]);if(o!==null)return o;
+    if(st.out){if(k==='hq'&&auto.hq!==undefined)return auto.hq;if(k==='b:real'&&d!==undefined)return d}
+    if(cur.prog&&has(k))return cur.o[k];if(auto[k]!==undefined)return auto[k];if(has(k))return cur.o[k];return d??0};
+  const v=(k,d)=>k==='supply'&&n(ov.supply)===null?v0(k,d)+(auto.__sup||0):v0(k,d);
   const {t,b}=CORE.calc(v,etcNames());
   return {t,b,ov,cur};
 }

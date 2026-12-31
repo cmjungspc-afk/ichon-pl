@@ -55,9 +55,9 @@ const CORE = {
   // 파일에서 나오는 자동값 (천원)
   auto(ksb,out){
     const a={};
-    if(out) a.hq=out.std-(out.sup||0); /* 본사출하 = 상품·원료·재료·제품 (소모·장비 제외) */
+    if(out){ a.hq=out.std-(out.sup||0); /* 본사출하 = 상품·원료·재료·제품 (소모·장비 제외) */ a.__sup=out.sup||0; /* 소모·장비 → 소모품비에 더함 */ }
     if(ksb){ const k=t=>ksb.sums[t]||0;
-      a.jik=k('jik'); a.gisa=k('gisa'); a.labor=k('labor'); a.supply=k('supply')+(out?out.sup||0:0); /* KSB 소모품비 + 주문원장 소모·장비 */
+      a.jik=k('jik'); a.gisa=k('gisa'); a.labor=k('labor'); a.supply=k('supply');
       a.dep=k('dep'); a.rent=k('rent'); a.power=k('power'); a.fee=k('fee');
       for(const s of CORE.ETC) if(s!=='물류비'&&s!=='제휴카드+HPC') a['e:'+s]=0;
       for(const [s,v] of Object.entries(ksb.etc)) a['e:'+s]=v; }
